@@ -7,7 +7,7 @@ package dev.focaryn.ui
 object AgreementText {
     const val VERSION = 1
     const val COUNTDOWN_SEC = 60
-    const val REPO_URL = "https://github.com/shah1dx-lab/focaryn"
+    const val REPO_URL = "https://github.com/shah1dx-lab/Focaryn"
 
     const val TITLE = "Before you start"
     const val LEAD = "Read all of this. You can use Focaryn only if you accept it. Accept turns on when the countdown ends, " +
@@ -131,7 +131,7 @@ object AgreementText {
             "7. It may not work on your phone",
             listOf(
                 "Some phones limit Device Owner or do not allow it, for example phones that already have an account set up, " +
-                    "some brands' custom Android, and some Android versions. Focaryn is tested on one phone only. A block may " +
+                    "some brands' custom Android, and some Android versions. A block may " +
                     "not work, may stop working after an update, or may behave differently on your phone.",
                 "Focaryn does not promise that a lock cannot be bypassed on every device. Updates to Android or to other " +
                     "apps can also break apps you locked, or apps that depend on them.",

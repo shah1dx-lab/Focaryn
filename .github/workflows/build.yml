@@ -18,7 +18,6 @@ jobs:
     permissions:
       contents: write   # only used to create the release for a version tag
     env:
-      REPO_PRIVATE: ${{ github.event.repository.private }}
       IS_RELEASE: ${{ startsWith(github.ref, 'refs/tags/v') }}
     steps:
       - uses: actions/checkout@v4
@@ -33,7 +32,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           if [ -z "$KS_B64" ] || [ -z "$KS_PASS" ]; then
-            echo "::error::KEYSTORE_B64 and KEYSTORE_PASSWORD are not saved as repository secrets. A release must be signed with your own saved key."
+            echo "::error::KEYSTORE_B64 and KEYSTORE_PASSWORD are not saved as repository secrets. A release must be signed with your own saved key. Run the 'signing-key' workflow once (see docs/MAINTAINING.md)."
             exit 1
           fi
           WANT="${GITHUB_REF_NAME#v}"
@@ -107,16 +106,15 @@ jobs:
           gradle-version: "8.7"
 
       # One signing key for every release. With the KEYSTORE_B64 and KEYSTORE_PASSWORD secrets the
-      # saved key is used. Without them a throwaway key is made for this one run:
-      #   - in a PRIVATE repository it is also uploaded as an artifact, once, so you can save it as
-      #     the two secrets (see the README, "Signing key");
-      #   - in a PUBLIC repository it is NEVER uploaded, because anyone could download it.
+      # saved key is used. Without them (a normal push, never a release) a throwaway key makes the
+      # build possible. That key is never uploaded anywhere. The saved key is made once by the
+      # separate "signing-key" workflow.
       - name: Prepare signing key
         env:
           KS_B64: ${{ secrets.KEYSTORE_B64 }}
           KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
-          mkdir -p "$RUNNER_TEMP/ks" out keyout
+          mkdir -p "$RUNNER_TEMP/ks" out
           if [ -n "$KS_B64" ]; then
             echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/ks/selflock.jks"
             PASS="$KS_PASS"
@@ -125,14 +123,7 @@ jobs:
             keytool -genkeypair -keystore "$RUNNER_TEMP/ks/selflock.jks" -alias selflock \
               -keyalg RSA -keysize 3072 -validity 36500 \
               -storepass "$PASS" -keypass "$PASS" -dname "CN=Focaryn"
-            if [ "$REPO_PRIVATE" = "true" ]; then
-              cp "$RUNNER_TEMP/ks/selflock.jks" keyout/selflock.jks
-              printf 'KEYSTORE_PASSWORD=%s\nKEY_ALIAS=selflock\n' "$PASS" > keyout/selflock-keystore-info.txt
-              base64 -w0 "$RUNNER_TEMP/ks/selflock.jks" > keyout/selflock.jks.b64
-              echo "::warning::No signing secrets yet. A new key was made and uploaded as a private artifact. Save it as the two secrets, then delete the artifact."
-            else
-              echo "::warning::No signing secrets. This build uses a throwaway key and cannot update an installed copy."
-            fi
+            echo "::warning::No signing secrets. This build uses a throwaway key and cannot update an installed copy."
           fi
           echo "::add-mask::$PASS"
           {
@@ -162,17 +153,6 @@ jobs:
           path: |
             out/Focaryn.apk
             out/SHA256SUMS.txt
-
-      # Private repository only, and only when a new key was made (see "Prepare signing key").
-      - uses: actions/upload-artifact@v4
-        if: env.REPO_PRIVATE == 'true'
-        with:
-          name: focaryn-signing-key-KEEP-PRIVATE
-          path: |
-            keyout/selflock.jks
-            keyout/selflock.jks.b64
-            keyout/selflock-keystore-info.txt
-          if-no-files-found: ignore
 
       - name: Publish the release
         if: env.IS_RELEASE == 'true'

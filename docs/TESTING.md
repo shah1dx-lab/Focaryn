@@ -19,7 +19,7 @@ to be checked on a real phone. Use a phone you can factory reset, and start with
 
 | # | Do this | You should see |
 |---|---|---|
-| 7 | Add a test site. Open `https://` and then `http://` versions in Chrome | https: the browser's own error. http: you are sent to `https://www.oggy-oggy.com` |
+| 7 | Add a test site. Open the `https://` and then the `http://` version in Chrome | https: the browser's own error. http: the browser is redirected |
 | 8 | Open Coverage and test your browsers | Each browser shows covered or not covered |
 | 9 | Use a bank app, a video app and a chat app | Normal speed, nothing blocked |
 

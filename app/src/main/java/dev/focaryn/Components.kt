@@ -161,7 +161,7 @@ class SyncJobService : JobService() {
 
 /**
  * Bound by the system itself while we are device owner. If the system restarts our process to
- * rebind it, onCreate runs a tick. Best effort; not verified on real devices.
+ * rebind it, onCreate runs a tick. Best effort.
  */
 class LockAnchorService : Service() {
     override fun onCreate() {

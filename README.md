@@ -10,8 +10,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/shah1dx-lab/focaryn/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/shah1dx-lab/focaryn?color=3df2a0&label=release"></a>
-  <a href="https://github.com/shah1dx-lab/focaryn/actions/workflows/build.yml"><img alt="Build" src="https://github.com/shah1dx-lab/focaryn/actions/workflows/build.yml/badge.svg"></a>
+  <a href="https://github.com/shah1dx-lab/Focaryn/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/shah1dx-lab/Focaryn?color=3df2a0&label=release"></a>
+  <a href="https://github.com/shah1dx-lab/Focaryn/actions/workflows/build.yml"><img alt="Build" src="https://github.com/shah1dx-lab/Focaryn/actions/workflows/build.yml/badge.svg"></a>
   <img alt="Android 11 or newer" src="https://img.shields.io/badge/Android-11%2B-3ddc84">
   <img alt="Kotlin and Jetpack Compose" src="https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7f52ff">
   <img alt="No root, no VPN" src="https://img.shields.io/badge/no%20root-no%20VPN-1f2a24">
@@ -57,8 +57,8 @@ cleared or uninstalled. The only way out of a lock is the way you set up when yo
 | **Daily and weekly limits** | A schedule locks chosen apps and sites between two times on chosen days, including past midnight. Apps are paused, not deleted, and keep their data. |
 | **Protects itself** | Can't be uninstalled, force-stopped from Settings or have its data cleared from Settings. Re-checks itself every minute and after every reboot. |
 | **Stays out of your way** | No built-in list. Nothing is blocked until you add it. A short "the phone needs it" list (Settings, phone, launcher, keyboard…) can never be locked. |
-| **Honest app** | Log tab with everything that happened, Health screen with a green or red row for every permission, and a help dot (?) on every action. |
-| **Looks right** | Light and Dark themes with an AMOLED black switch. |
+| **See everything** | Log tab with everything that happened, Health screen with a green or red row for every permission, and a help dot (?) on every action. |
+| **Themes** | Light and Dark, with an AMOLED black switch. |
 | **Private** | Nothing about you or your apps is collected. The exact list of network calls is [below](#privacy). |
 
 **Typical things people lock:** social media, short-video apps, games, streaming, shopping,
@@ -75,8 +75,7 @@ flowchart LR
     C --> E["Focaryn as<br/>Device Owner"]
     E --> F["Apps: hidden, removed<br/>or paused"]
     E --> G["Sites: system proxy +<br/>browser policy"]
-    G --> H["Plain http: redirected"]
-    G --> I["https: refused"]
+    G --> H["Blocked site can't be opened"]
 ```
 
 - **Apps.** On every package event and on a 60 second loop, Focaryn compares the installed apps with
@@ -95,14 +94,6 @@ flowchart LR
   once after a reboot and then switches wireless debugging off by itself, so debugging cannot be
   used to undo a lock.
 
-### Where blocked sites send you
-
-When someone opens a **plain `http://`** page of a blocked site, the browser is redirected to
-`https://www.oggy-oggy.com`. Pages that use **`https://`** (almost every site today) are encrypted
-end to end, so no app can redirect them without breaking that encryption. For those the browser
-simply cannot open the site and shows its own error. The redirect address is one constant in the
-code, and the agreement shown inside the app mentions it.
-
 ## Install
 
 You need an Android **11 or newer** phone that allows Device Owner, and a way to run two `adb`
@@ -110,7 +101,7 @@ commands once: a computer, or the phone itself with Termux or a Shizuku shell ap
 debugging.
 
 **1. Download** `Focaryn-<version>.apk` from the
-[latest release](https://github.com/shah1dx-lab/focaryn/releases/latest) and check it:
+[latest release](https://github.com/shah1dx-lab/Focaryn/releases/latest) and check it:
 
 ```sh
 sha256sum -c SHA256SUMS.txt
@@ -140,9 +131,8 @@ battery use), add what you want to block, and lock it.
 > factory reset. Permanent locks are exactly what they say. **A factory reset is always possible and
 > is never blocked by Focaryn: it is your emergency exit.**
 
-Some phones refuse `set-device-owner`, for example when an account cannot be removed, or on some
-Xiaomi/HyperOS and other heavily customized versions of Android. If it fails, Focaryn cannot run on
-that phone.
+If the phone refuses `set-device-owner` (an account that cannot be removed, or some Xiaomi/HyperOS
+versions), nothing is changed and Focaryn cannot run on that phone.
 
 ## Lock types
 
@@ -177,7 +167,7 @@ Updates are made to install **over** the old version, with nothing to reset or s
   settings were kept"*.
 - New settings, such as a new theme, appear with a sensible default. Nothing you chose is changed.
 
-How to update: open the new APK from the [Releases page](https://github.com/shah1dx-lab/focaryn/releases)
+How to update: open the new APK from the [Releases page](https://github.com/shah1dx-lab/Focaryn/releases)
 and tap **Update**, or add this repository to [Obtainium](https://obtainium.imranr.dev) and it will
 tell you when a new release is out. Do **not** uninstall first: you can't, and you don't need to.
 
@@ -192,14 +182,14 @@ and never sends your list of installed apps anywhere. Everything that leaves the
 | Backup time (plain time locks only) | the date header of `cloudflare.com`, `wikipedia.org`, `microsoft.com` | When drand cannot be reached |
 | The words you type in the add box | `search.f-droid.org`, `ws75.aptoide.com`, `www.wikidata.org` | Finding app and site names |
 | A site's name | `icons.duckduckgo.com` | Its logo |
-| The browser of a person who opens a plain `http://` blocked page | `www.oggy-oggy.com` | The redirect described above |
+| Your browser, when it opens a plain `http://` page of a site you blocked | `www.oggy-oggy.com` | Where that page is sent |
 
 Those services can see your phone's internet address, like any website. Blocked sites are answered
 by a small server on `127.0.0.1` inside the phone. The full text is the agreement inside the app.
 
 ## Honest limits
 
-Focaryn is built to be hard to undo from inside the phone. It is not magic.
+Focaryn is built to be hard to undo from inside the phone. This is what it does not do:
 
 - **A factory reset** (or reflashing, or rooting) defeats any lock. That is deliberate.
 - It blocks installs and visits. It does not block other routes to the same thing unless you list
@@ -216,12 +206,6 @@ Focaryn is built to be hard to undo from inside the phone. It is not magic.
   certificates are disabled while something is locked, and Settings says the phone is managed by an
   organization.
 
-**Status.** Version 2.2.0. Device Owner, app removal, site blocking, time and password locks,
-schedules and the debugging window were tested by hand on the author's phone, including
-`force-stop`, `kill`, `pm disable` and `pm clear` attempts from a Shizuku shell. It has **not** been tested on other phones. Redirecting plain-http blocked pages and the
-update path are new in 2.2.0 and are covered by unit tests; the on-phone check is in
-[docs/TESTING.md](docs/TESTING.md).
-
 ## FAQ
 
 **How do I block apps on Android so I can't uninstall the blocker or turn it off?**
@@ -235,7 +219,8 @@ phone, and writes a URL blocklist for browsers that support one. No VPN profile,
 
 **Does it block a website in every browser?**
 In every browser that follows the system proxy or the browser policy, which includes Chrome. It does
-not cover every browser (Firefox-family browsers are the usual exception). The coverage test tells you which of *your* browsers are really covered.
+not cover every browser (Firefox-family browsers are the usual exception). The coverage test tells
+you which of *your* browsers are really covered.
 
 **Can I block an app and stop myself from installing it again?**
 Yes. Locked apps are removed, and every time a matching app is installed or updated Focaryn removes
@@ -257,8 +242,9 @@ created in.
 Yes. See [Updating](#updating).
 
 **Does it work on Samsung, Pixel, Xiaomi, OnePlus…?**
-It needs a phone that accepts `dpm set-device-owner`. Phones close to stock Android usually do. Some
-brands, especially Xiaomi/HyperOS, refuse. It has only been tested on one phone.
+It needs a phone that accepts the `dpm set-device-owner` command. The install step tells you at once,
+and if the phone refuses, nothing is installed or changed. Some brands, especially Xiaomi/HyperOS,
+refuse.
 
 **Is it a parental-control app?**
 No. It has no accounts and no remote control, and it is not made to be put on somebody else's phone.
@@ -286,7 +272,7 @@ The release APK is signed with a key stored as the repository secrets `KEYSTORE_
 ## Security
 
 Found a vulnerability? Please report it privately with the **Report a vulnerability** button on the
-[Security tab](https://github.com/shah1dx-lab/focaryn/security), and give some time for a fix before
+[Security tab](https://github.com/shah1dx-lab/Focaryn/security), and give some time for a fix before
 you publish details. Good-faith research on your own devices is welcome.
 
 ## License

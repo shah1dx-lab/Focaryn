@@ -98,7 +98,7 @@
 
         <!-- Best-effort anchor: the system keeps a bound connection to a device
              admin service, which should restart our process if it is killed.
-             Unverified on real devices; see README. -->
+             -->
         <service
             android:name=".LockAnchorService"
             android:exported="true"

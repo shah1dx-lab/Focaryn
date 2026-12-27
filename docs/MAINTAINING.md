@@ -16,16 +16,21 @@ the new `versionCode` is **higher**.
   encrypted drive). If the key is lost, nobody can update an installed copy that has a permanent
   lock without a factory reset.
 - Never commit a keystore. `*.jks` and `*.keystore` are in `.gitignore`.
-- While the repository is public the workflow never uploads a key as an artifact.
+- Only the **signing-key** workflow handles a key, and it refuses to run on a public repository.
 
-### First-time key setup (repository still private)
+### First-time key setup (do this while the repository is still private)
 
-1. Run the workflow once with no secrets. It makes a key and uploads it as the artifact
-   `focaryn-signing-key-KEEP-PRIVATE` (private repositories only).
-2. Download it, save `selflock.jks.b64` as `KEYSTORE_B64` and the password from
-   `selflock-keystore-info.txt` as `KEYSTORE_PASSWORD` (Settings, Secrets and variables, Actions).
-3. Make a private backup of `selflock.jks` and the password.
-4. Delete that artifact and every old workflow run, then make the repository public.
+1. Run the **signing-key** workflow by hand (Actions tab, or `gh workflow run signing-key.yml`). It
+   makes the key and gives it to you as a private download that disappears after one day. It
+   refuses to run on a public repository.
+2. Download the artifact `focaryn-signing-key-KEEP-PRIVATE`. Save `selflock.jks.b64` as the secret
+   `KEYSTORE_B64` and the password from `selflock-keystore-info.txt` as `KEYSTORE_PASSWORD`
+   (Settings, Secrets and variables, Actions, or `gh secret set`).
+3. Make a private backup of `selflock.jks` and the password outside GitHub.
+4. Delete that run and every other old workflow run, then make the repository public.
+
+The normal `build` workflow never makes or uploads a key. Without the secrets it builds with a
+throwaway key (fine for a check, never for a release).
 
 ## 2. Release steps
 
