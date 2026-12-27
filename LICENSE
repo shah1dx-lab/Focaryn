@@ -1,0 +1,127 @@
+FOCARYN SOURCE-AVAILABLE LICENSE
+Version 1.0
+
+SPDX identifier: LicenseRef-Focaryn-Source-Available-1.0
+
+Copyright (c) 2026 shah1dx-lab ("the Owner"). All rights reserved.
+
+This is NOT an open-source license. Focaryn is "source-available": the code is public so
+that anyone can read it and check how it works, but it is not free to copy, change or reuse.
+Read the whole text. By using, installing, building or copying any part of the Software you
+accept it.
+
+1. THE SOFTWARE
+
+"The Software" means everything in this repository and in the official releases of Focaryn:
+source code, build scripts, tests, documentation, text, icons, logos, images and the name
+"Focaryn".
+
+Except for the limited permissions in section 2, the Owner grants you no rights at all, and
+keeps every right the law gives an author. Nothing here is an "implied licence".
+
+2. WHAT YOU MAY DO
+
+You may, free of charge:
+
+a) READ AND STUDY the source code, for any purpose: learning, security review, research,
+   journalism, or deciding whether to trust the app.
+
+b) INSTALL AND USE the official release builds (the APK files the Owner publishes under
+   "Releases" in this repository) on devices that you own or are allowed to manage, for
+   personal or internal use.
+
+c) BUILD ONCE TO VERIFY. You may build the Software from source on your own computer only to
+   check that it matches the official release. That build is for your own inspection. You may
+   not distribute it, publish it, or run it as a replacement for the official release.
+
+d) QUOTE SHORT EXCERPTS (up to 15 consecutive lines) in a bug report, a security report, a
+   review, an article or a discussion about Focaryn, with a link to this repository.
+
+e) USE GITHUB AS GITHUB ALLOWS. GitHub's Terms of Service let you view and fork a public
+   repository on GitHub, and propose changes to it by pull request. That is the only copying
+   and changing this licence allows. A fork stays under this licence and gives you no extra
+   rights. A change you make may be used only to prepare a pull request to the official
+   repository.
+
+3. WHAT YOU MAY NOT DO
+
+Without the Owner's written permission, you may not:
+
+a) copy, reproduce or reuse any part of the Software (code, text, icons, design, tests,
+   scripts or structure) in another project, product, app or service;
+
+b) modify, translate, adapt, port or build on the Software, or create any derivative work,
+   except as section 2(e) says;
+
+c) distribute, publish, upload, mirror, sell, rent, lend, sublicense, host or otherwise make
+   available the Software or any build of it. This includes re-uploading an APK, repackaged
+   or "modded" builds, and listings in any app store;
+
+d) use the Software, or anything learned by copying it, to make a competing or substantially
+   similar app;
+
+e) use the Software to train, fine-tune, evaluate or build any machine-learning or AI model
+   or dataset, or collect it in bulk (scraping) for that purpose;
+
+f) remove or change any copyright notice, licence text, name, checksum or signature;
+
+g) use the name "Focaryn", its logo or its icon for any other product, or in a way that
+   suggests that the Owner made, approved or supports it.
+
+4. CONTRIBUTIONS
+
+Bug reports, ideas and security reports are welcome. If you send code or text to the Owner
+(for example a pull request), you confirm that it is yours to give, and you give the Owner a
+perpetual, worldwide, irrevocable, royalty-free right to use, change and publish it under
+any terms, including this licence. You keep no claim to payment or credit unless the Owner
+agrees otherwise.
+
+5. SECURITY RESEARCH
+
+Good-faith security research on your own devices is allowed. Please report a vulnerability
+privately first, through GitHub's "Report a vulnerability" button on the Security tab of this
+repository, and give the Owner reasonable time to fix it before you publish details. Do not
+attack devices, accounts or networks that are not yours.
+
+6. THIRD-PARTY COMPONENTS
+
+Some parts of Focaryn come from other people and have their own licences. They are listed in
+THIRD_PARTY_NOTICES.md. This licence does not change them, and it does not apply to them.
+
+7. SAFETY NOTICE
+
+Focaryn runs as an Android Device Owner and can lock apps and sites on purpose, in a way that
+is hard to undo. A factory reset of the phone is the emergency exit and Focaryn never blocks
+it. You use the Software at your own risk and you are responsible for reading the agreement
+shown inside the app.
+
+8. NO WARRANTY
+
+THE SOFTWARE IS PROVIDED "AS IS" AND "AS AVAILABLE", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, TITLE
+AND NON-INFRINGEMENT. THE OWNER DOES NOT PROMISE THAT THE SOFTWARE WORKS ON YOUR DEVICE, THAT
+A LOCK CANNOT BE BYPASSED, OR THAT IT HAS NO BUGS.
+
+9. LIMIT OF LIABILITY
+
+TO THE FULLEST EXTENT THE LAW ALLOWS, THE OWNER IS NOT LIABLE FOR ANY CLAIM, LOSS OR DAMAGE
+ARISING FROM THE SOFTWARE OR ITS USE, INCLUDING LOST APPS OR DATA, A PHONE THAT HAS TO BE
+FACTORY RESET, LOST ACCESS TO ACCOUNTS, MONEY OR EMERGENCY TOOLS, A LOCK THAT DOES NOT WORK, OR
+A LOCK THAT WORKS WHEN YOU WISH IT DID NOT, WHETHER IN CONTRACT, TORT OR OTHERWISE.
+
+10. ENDING THE LICENCE
+
+This licence ends by itself, without notice, if you break any of its terms. When it ends you
+must stop using the Software and delete every copy of the source code and of any build that
+you made. Sections 3, 4, 8, 9, 10 and 11 stay in force afterwards. The Owner may also ask any
+person to stop using the Software.
+
+11. GENERAL
+
+The Owner may publish later versions of the Software under different terms. Those terms apply
+to that later version only. If a part of this licence cannot be enforced where you live, the
+rest stays in force. You may not transfer your rights under this licence to anyone else. This
+licence is the whole agreement about the Software between you and the Owner.
+
+To ask for permission to do something this licence does not allow, open an issue in this
+repository.

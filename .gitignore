@@ -1,0 +1,16 @@
+.gradle/
+build/
+local.properties
+*.jks
+*.keystore
+.idea/
+# generated in CI (see .github/workflows/build.yml)
+app/src/main/assets/psl.dat
+app/src/main/assets/tlock.js
+tlock-bundle/node_modules/
+out/
+
+# signing material: never commit
+keyout/
+*.b64
+selflock-keystore-info.txt

@@ -1,0 +1,10 @@
+{
+  "note": "Browsers that read a URL blocklist from managed configuration. format: 'array' writes a list of strings, 'json' writes one string that holds a JSON list. The coverage test on the phone settles which one works. Browsers that are not listed here (Brave, for example) get no policy; the browser guard handles them.",
+  "browsers": [
+    { "pkg": "com.android.chrome", "key": "URLBlocklist", "format": "array" },
+    { "pkg": "com.chrome.beta", "key": "URLBlocklist", "format": "array" },
+    { "pkg": "com.chrome.dev", "key": "URLBlocklist", "format": "array" },
+    { "pkg": "com.chrome.canary", "key": "URLBlocklist", "format": "array" },
+    { "pkg": "com.microsoft.emmx", "key": "URLBlocklist", "format": "array" }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "name": "focaryn-tlock-bundle",
+  "private": true,
+  "version": "1.0.0",
+  "description": "One JavaScript file for Focaryn: drand timelock encryption (tlock-js) that runs inside a hidden WebView, with no network of its own.",
+  "scripts": {
+    "build": "esbuild entry.js --bundle --minify --format=iife --platform=browser --target=es2020 --define:global=globalThis --outfile=../app/src/main/assets/tlock.js"
+  },
+  "dependencies": {
+    "buffer": "^6.0.3",
+    "tlock-js": ">=0.8.0 <1.0.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.21.5"
+  }
+}

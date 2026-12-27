@@ -1,0 +1,210 @@
+name: build
+
+# Builds the release APK on every push to main and on demand.
+# Pushing a tag that starts with "v" (for example v2.1.0) also publishes a GitHub Release
+# with the APK and its SHA-256 checksum attached.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # only used to create the release for a version tag
+    env:
+      REPO_PRIVATE: ${{ github.event.repository.private }}
+      IS_RELEASE: ${{ startsWith(github.ref, 'refs/tags/v') }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # A release is the file people install. It must be signed with the saved key, otherwise the
+      # next release could not update it. So a version tag without the key stops here.
+      - name: Release needs the saved signing key
+        if: env.IS_RELEASE == 'true'
+        env:
+          KS_B64: ${{ secrets.KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$KS_B64" ] || [ -z "$KS_PASS" ]; then
+            echo "::error::KEYSTORE_B64 and KEYSTORE_PASSWORD are not saved as repository secrets. A release must be signed with your own saved key."
+            exit 1
+          fi
+          WANT="${GITHUB_REF_NAME#v}"
+          HAVE="$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts | head -1)"
+          if [ "$WANT" != "$HAVE" ]; then
+            echo "::error::The tag says $WANT but app/build.gradle.kts says versionName $HAVE."
+            exit 1
+          fi
+          # An update only installs over an older copy when versionCode is higher. Check it against
+          # the number written into the notes of the latest release.
+          CODE="$(sed -n 's/.*versionCode = \([0-9][0-9]*\).*/\1/p' app/build.gradle.kts | head -1)"
+          PREV="$(gh release view --json body -q .body 2>/dev/null | sed -n 's/.*versionCode: \([0-9][0-9]*\).*/\1/p' | head -1 || true)"
+          echo "versionCode $CODE (latest release: ${PREV:-none})"
+          if [ -n "$PREV" ] && [ "$CODE" -le "$PREV" ]; then
+            echo "::error::versionCode $CODE is not higher than the latest release ($PREV). Raise versionCode in app/build.gradle.kts, or phones cannot update to this release."
+            exit 1
+          fi
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      # The GitHub runner already has the Android SDK. The setup-android action tries to install an
+      # old package called "tools" that no longer exists and fails, so we use the runner's own
+      # sdkmanager: accept the licenses and make sure the pieces this app needs are there.
+      - name: Android SDK pieces
+        run: |
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          SDKM="$(ls -d "$SDK"/cmdline-tools/*/bin/sdkmanager | sort -V | tail -1)"
+          echo "sdk: $SDK"
+          echo "sdkmanager: $SDKM"
+          yes | "$SDKM" --sdk_root="$SDK" --licenses > /dev/null || true
+          "$SDKM" --sdk_root="$SDK" "platforms;android-34" "build-tools;34.0.0" "platform-tools"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+
+      # Node is only needed for the drand password lock (a small JavaScript bundle that runs inside
+      # the app). Until that folder exists this step is skipped.
+      - name: Check for the tlock bundle
+        id: tlock
+        run: |
+          if [ -f tlock-bundle/package.json ]; then echo "present=true" >> "$GITHUB_OUTPUT"; else echo "present=false" >> "$GITHUB_OUTPUT"; fi
+
+      - uses: actions/setup-node@v4
+        if: steps.tlock.outputs.present == 'true'
+        with:
+          node-version: "20"
+
+      # The password lock does not block the APK: if the bundle cannot be built, the app still builds
+      # and the password lock shows "not available" (the hash-import route still works).
+      - name: Build the tlock bundle
+        if: steps.tlock.outputs.present == 'true'
+        continue-on-error: true
+        working-directory: tlock-bundle
+        run: |
+          npm install --no-audit --no-fund
+          npm run build || { echo "::warning::TLOCK BUNDLE FAILED - the in-app password lock will be off"; rm -f ../app/src/main/assets/tlock.js; exit 1; }
+          ls -la ../app/src/main/assets/tlock.js
+
+      # The public suffix list lets Focaryn find the registrable domain of a site. If the download
+      # fails the build still works and the app uses its small built-in rules.
+      - name: Fetch the public suffix list
+        continue-on-error: true
+        run: |
+          mkdir -p app/src/main/assets
+          curl -fsSL --retry 3 https://publicsuffix.org/list/public_suffix_list.dat -o app/src/main/assets/psl.dat || rm -f app/src/main/assets/psl.dat
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+
+      # One signing key for every release. With the KEYSTORE_B64 and KEYSTORE_PASSWORD secrets the
+      # saved key is used. Without them a throwaway key is made for this one run:
+      #   - in a PRIVATE repository it is also uploaded as an artifact, once, so you can save it as
+      #     the two secrets (see the README, "Signing key");
+      #   - in a PUBLIC repository it is NEVER uploaded, because anyone could download it.
+      - name: Prepare signing key
+        env:
+          KS_B64: ${{ secrets.KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/ks" out keyout
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/ks/selflock.jks"
+            PASS="$KS_PASS"
+          else
+            PASS="$(openssl rand -hex 16)"
+            keytool -genkeypair -keystore "$RUNNER_TEMP/ks/selflock.jks" -alias selflock \
+              -keyalg RSA -keysize 3072 -validity 36500 \
+              -storepass "$PASS" -keypass "$PASS" -dname "CN=Focaryn"
+            if [ "$REPO_PRIVATE" = "true" ]; then
+              cp "$RUNNER_TEMP/ks/selflock.jks" keyout/selflock.jks
+              printf 'KEYSTORE_PASSWORD=%s\nKEY_ALIAS=selflock\n' "$PASS" > keyout/selflock-keystore-info.txt
+              base64 -w0 "$RUNNER_TEMP/ks/selflock.jks" > keyout/selflock.jks.b64
+              echo "::warning::No signing secrets yet. A new key was made and uploaded as a private artifact. Save it as the two secrets, then delete the artifact."
+            else
+              echo "::warning::No signing secrets. This build uses a throwaway key and cannot update an installed copy."
+            fi
+          fi
+          echo "::add-mask::$PASS"
+          {
+            echo "KEYSTORE_FILE=$RUNNER_TEMP/ks/selflock.jks"
+            echo "KEYSTORE_PASSWORD=$PASS"
+            echo "KEY_ALIAS=selflock"
+            echo "KEY_PASSWORD=$PASS"
+          } >> "$GITHUB_ENV"
+
+      # Unit tests (for example, every help dot has a text). They report but do not stop the build.
+      - name: Unit tests
+        continue-on-error: true
+        run: gradle :app:testDebugUnitTest --no-daemon --stacktrace
+
+      - name: Build the release APK
+        run: gradle :app:assembleRelease --no-daemon --stacktrace
+
+      - name: Collect the APK
+        run: |
+          cp app/build/outputs/apk/release/*.apk out/Focaryn.apk
+          (cd out && sha256sum Focaryn.apk > SHA256SUMS.txt)
+          cat out/SHA256SUMS.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: focaryn-apk
+          path: |
+            out/Focaryn.apk
+            out/SHA256SUMS.txt
+
+      # Private repository only, and only when a new key was made (see "Prepare signing key").
+      - uses: actions/upload-artifact@v4
+        if: env.REPO_PRIVATE == 'true'
+        with:
+          name: focaryn-signing-key-KEEP-PRIVATE
+          path: |
+            keyout/selflock.jks
+            keyout/selflock.jks.b64
+            keyout/selflock-keystore-info.txt
+          if-no-files-found: ignore
+
+      - name: Publish the release
+        if: env.IS_RELEASE == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="$GITHUB_REF_NAME"
+          VER="${TAG#v}"
+          cp out/Focaryn.apk "out/Focaryn-$VER.apk"
+          (cd out && sha256sum "Focaryn-$VER.apk" > SHA256SUMS.txt)
+          SUM="$(cut -d' ' -f1 out/SHA256SUMS.txt)"
+          CODE="$(sed -n 's/.*versionCode = \([0-9][0-9]*\).*/\1/p' app/build.gradle.kts | head -1)"
+          cat > out/notes.md <<EOF
+          ## Focaryn $VER
+
+          App and site blocker for Android. Control Your Digital Space.
+
+          **Download:** \`Focaryn-$VER.apk\` (below). Setup steps are in the [README](https://github.com/$GITHUB_REPOSITORY#install).
+
+          **Updating:** install this file over the old version. Your locks and settings stay as they are.
+
+          **Check the file before you install it**
+
+          SHA-256: \`$SUM\`
+
+          \`\`\`
+          sha256sum -c SHA256SUMS.txt
+          \`\`\`
+
+          Read the user agreement inside the app before you lock anything. Focaryn is source-available under the [Focaryn Source-Available License](https://github.com/$GITHUB_REPOSITORY/blob/main/LICENSE): you can read and check the code, but not copy, change or redistribute it.
+
+          <!-- versionCode: $CODE -->
+          EOF
+          gh release create "$TAG" "out/Focaryn-$VER.apk" out/SHA256SUMS.txt \
+            --title "Focaryn $VER" --notes-file out/notes.md --verify-tag
