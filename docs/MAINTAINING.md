@@ -64,3 +64,19 @@ Stored data must stay readable by every later version.
 ## 4. Before a release, on a phone
 
 Install the new APK over the old one and run the update checks in [TESTING.md](TESTING.md).
+
+## 5. The website
+
+The site is plain HTML, CSS and JavaScript in `site/`. There is no build step. It is live at
+<https://forcaryn.shah1dx.workers.dev/> on Cloudflare.
+
+- To change it, edit the files in `site/`, then upload the files again to the Cloudflare project
+  (zip with `index.html` at the top level, not inside a folder).
+- Every download button points to `https://github.com/shah1dx-lab/Focaryn/releases/latest`, so a new
+  release needs no site change. The version number in the hero is read from GitHub when the page opens.
+- The canonical link, share image and sitemap in `site/` use the Cloudflare address. If the address
+  changes, change it in `site/index.html`, `site/sitemap.xml`, `site/robots.txt` and the README.
+- When the privacy table in the README changes, change the one in `site/index.html` too.
+- The site has no cookies, no analytics and loads no fonts or scripts from other sites. Keep it that way.
+- Optional second copy on GitHub Pages: the **pages** workflow publishes `site/` when run by hand
+  (`gh workflow run pages.yml`), after a one-time `gh api -X POST repos/shah1dx-lab/Focaryn/pages -f build_type=workflow`.
