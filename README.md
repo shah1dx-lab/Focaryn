@@ -16,11 +16,11 @@
   <img alt="Kotlin and Jetpack Compose" src="https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7f52ff">
   <img alt="No root, no VPN" src="https://img.shields.io/badge/no%20root-no%20VPN-1f2a24">
   <a href="LICENSE"><img alt="Source-available license" src="https://img.shields.io/badge/license-source--available-f0a030"></a>
-  <a href="https://forcaryn.shah1dx.workers.dev/"><img alt="Website" src="https://img.shields.io/badge/website-focaryn-3df2a0"></a>
+  <a href="https://focaryn.shah1dx.workers.dev/"><img alt="Website" src="https://img.shields.io/badge/website-focaryn-3df2a0"></a>
 </p>
 
 <p align="center">
-  <a href="https://forcaryn.shah1dx.workers.dev/">Website</a> ·
+  <a href="https://focaryn.shah1dx.workers.dev/">Website</a> ·
   <a href="#install">Install</a> ·
   <a href="#what-it-does">Features</a> ·
   <a href="#how-it-works">How it works</a> ·

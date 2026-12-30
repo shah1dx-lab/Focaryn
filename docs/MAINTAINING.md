@@ -71,7 +71,7 @@ Install the new APK over the old one and run the update checks in [TESTING.md](T
 ## 5. The website
 
 The site is plain HTML, CSS and JavaScript in `site/`. There is no build step. It is live at
-<https://forcaryn.shah1dx.workers.dev/> on Cloudflare.
+<https://focaryn.shah1dx.workers.dev/> on Cloudflare.
 
 - To change it, edit the files in `site/`, then upload the files again to the Cloudflare project
   (zip with `index.html` at the top level, not inside a folder).
