@@ -49,7 +49,8 @@ object OnlineSources {
                     val last = url.trimEnd('/').substringAfterLast('/')
                     if (looksLikePackage(last)) pkg = last
                 }
-                if (pkg.isNotEmpty()) out.add(Candidate(pkg, name.ifEmpty { pkg }, false, "F-Droid"))
+                val icon = o.optString("icon", "").takeIf { it.startsWith("https://") } ?: ""
+                if (pkg.isNotEmpty()) out.add(Candidate(pkg, name.ifEmpty { pkg }, false, "F-Droid", icon = icon))
             }
             out
         } catch (_: Throwable) {
@@ -66,7 +67,8 @@ object OnlineSources {
                 val pkg = o.optString("package", "")
                 if (!looksLikePackage(pkg)) continue
                 val name = o.optString("name", "").trim()
-                out.add(Candidate(pkg, name.ifEmpty { pkg }, false, "Aptoide"))
+                val icon = o.optString("icon", "").takeIf { it.startsWith("https://") } ?: ""
+                out.add(Candidate(pkg, name.ifEmpty { pkg }, false, "Aptoide", icon = icon))
             }
             out
         } catch (_: Throwable) {

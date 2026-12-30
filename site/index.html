@@ -77,7 +77,7 @@
         <a class="btn pri" href="https://github.com/shah1dx-lab/Focaryn/releases/latest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg>Download for Android</a>
         <a class="btn" href="https://github.com/shah1dx-lab/Focaryn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>Read the code</a>
       </div>
-      <div class="meta rv d3"><span><b id="ver">v2.2.0</b> latest</span><span id="size"></span><span>Android 11+</span><span>Free</span></div>
+      <div class="meta rv d3"><span><b id="ver">v2.3.0</b> latest</span><span id="size"></span><span>Android 11+</span><span>Free</span></div>
     </div>
 
     <div class="stage rv d2">
@@ -285,7 +285,7 @@
       <div class="card rv d1">
         <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg></div>
         <h3>Websites</h3>
-        <p>A site and all its subdomains, in the browsers that follow the system proxy and browser policy Focaryn sets. No VPN. A coverage test shows which of your browsers were really measured as blocked.</p>
+        <p>A site and all its subdomains, in Chrome, Firefox and other browsers. Browser watch reads the address bar and pushes a blocked site away. The system proxy and browser policy block sites as well. No VPN.</p>
       </div>
     </div>
 
@@ -332,7 +332,7 @@
         <div class="code"><pre>sha256sum -c SHA256SUMS.txt</pre><button class="copy" data-copy="sha256sum -c SHA256SUMS.txt">Copy</button></div></div></div>
       <div class="step rv"><div><h3>Prepare the phone</h3><p>Android only allows Device Owner on a phone with nothing "personal" attached yet. Remove every account (Google, Samsung and so on), any second space or work profile, and extra users. On most phones you can add your accounts back afterwards.</p></div></div>
       <div class="step rv"><div><h3>Install the APK</h3><p>Allow "install unknown apps" for your file manager or browser, then open the file.</p></div></div>
-      <div class="step rv"><div><h3>Make it Device Owner</h3><p>Turn on wireless debugging in Developer options, then run this once. The second line is optional. It only lets Focaryn switch wireless debugging off for you.</p>
+      <div class="step rv"><div><h3>Make it Device Owner</h3><p>Turn on wireless debugging in Developer options, then run this once. The second line is optional. It lets Focaryn switch wireless debugging off for you, and keep Browser watch on.</p>
         <div class="tabs sm" role="tablist" aria-label="Where you run the commands" id="cmdTabs">
           <button class="tab k-drand" role="tab" aria-selected="true" data-c="adb"><i></i>Computer or Termux</button>
           <button class="tab k-drand" role="tab" aria-selected="false" data-c="shell"><i></i>Shizuku shell app</button>
@@ -342,7 +342,7 @@ adb shell pm grant dev.focaryn android.permission.WRITE_SECURE_SETTINGS</pre><bu
         <div data-cmd="shell" hidden><div class="code"><pre>dpm set-device-owner dev.focaryn/dev.focaryn.AdminReceiver
 pm grant dev.focaryn android.permission.WRITE_SECURE_SETTINGS</pre><button class="copy" data-copy="dpm set-device-owner dev.focaryn/dev.focaryn.AdminReceiver&#10;pm grant dev.focaryn android.permission.WRITE_SECURE_SETTINGS">Copy</button></div></div>
       </div></div>
-      <div class="step rv"><div><h3>Open Focaryn</h3><p>Read and accept the agreement, follow <b>Setup</b> (it includes unrestricted battery use), add what you want to block, and lock it.</p></div></div>
+      <div class="step rv"><div><h3>Open Focaryn</h3><p>Read and accept the agreement, follow <b>Setup</b> (it includes unrestricted battery use and turning on Browser watch), add what you want to block, and lock it. If Android says the accessibility setting is restricted, open Focaryn's App info, tap the three dots and choose Allow restricted settings.</p></div></div>
     </div>
     <div class="warn rv">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg>
@@ -356,7 +356,7 @@ pm grant dev.focaryn android.permission.WRITE_SECURE_SETTINGS</pre><button class
   <div class="wrap">
     <div class="sh rv"><div class="num">06 / Privacy</div>
       <h2>Your list of apps never leaves the phone.</h2>
-      <p>Focaryn doesn't read your messages, files, photos or app content. No account, no analytics. This is everything that leaves the phone:</p>
+      <p>Focaryn doesn't read your messages, files or photos. With Browser watch on it reads the address bar of your browsers, on the phone only. No account, no analytics. This is everything that leaves the phone:</p>
     </div>
     <div class="table-wrap rv">
       <table class="tbl">
@@ -366,7 +366,8 @@ pm grant dev.focaryn android.permission.WRITE_SECURE_SETTINGS</pre><button class
           <tr><td>Backup time (plain time locks only)</td><td>the date header of <code>cloudflare.com</code>, <code>wikipedia.org</code>, <code>microsoft.com</code></td><td>When drand can't be reached</td></tr>
           <tr><td>The words you type in the add box</td><td><code>search.f-droid.org</code>, <code>ws75.aptoide.com</code>, <code>www.wikidata.org</code></td><td>Finding app and site names</td></tr>
           <tr><td>A site's name</td><td><code>icons.duckduckgo.com</code></td><td>Its logo</td></tr>
-          <tr><td>Your browser, when it opens a plain <code>http://</code> page of a site you blocked</td><td><code>www.oggy-oggy.com</code></td><td>Where that page is sent</td></tr>
+          <tr><td>The package id or name of an added app that isn't installed</td><td><code>ws75.aptoide.com</code>, <code>search.f-droid.org</code>, <code>play.google.com</code> and the logo address they give</td><td>Its logo</td></tr>
+          <tr><td>Your browser, when it opens a blocked site (plain <code>http://</code> pages, or any page with Browser watch on)</td><td><code>www.oggy-oggy.com</code></td><td>Where that page is sent</td></tr>
         </tbody>
       </table>
     </div>
@@ -395,8 +396,9 @@ pm grant dev.focaryn android.permission.WRITE_SECURE_SETTINGS</pre><button class
         <li>A factory reset, reflashing or rooting defeats any lock. That is deliberate.</li>
         <li>It blocks installs and visits. It doesn't block other routes to the same thing unless you list them too, for example Tor inside Termux.</li>
         <li>A copy of an app with a new package name and signing key gets through until you add it.</li>
-        <li>No root-free, VPN-free method covers every browser. Firefox-family browsers and apps that ignore the system proxy aren't covered by site blocking. The coverage test shows what was measured.</li>
+        <li>Browser watch needs a browser that shows its address bar to Android. Pages opened inside other apps, mirror sites and web archives can get around site blocking. A blocked page can appear for a moment first.</li>
       </ul></div></details>
+      <details><summary>Does it block sites in Firefox?</summary><div><p>Yes, with Browser watch on. It is an accessibility service you switch on once. It looks at web browsers only and reads the address bar. Addresses are not stored or sent anywhere.</p></div></details>
       <details><summary>Is it spyware?</summary><div><p>No. It's a self-control tool for your own phone. It asks for your agreement on first launch, shows a notification while it works, and Android's Settings says the phone is managed by an organization.</p></div></details>
     </div>
 

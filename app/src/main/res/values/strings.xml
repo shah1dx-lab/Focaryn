@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="browser_watch_label">Focaryn Browser watch</string>
+    <string name="browser_watch_summary">Blocks your locked sites inside every browser.</string>
+    <string name="browser_watch_description">Blocks your locked sites inside every browser.\n\nAndroid lets Focaryn see web browsers only. It reads the address bar. When the address is one of your locked sites, it sends the browser to another page or goes back.\n\nOther addresses are not saved and not sent anywhere. A blocked site is written in Focaryn\'s Log on this phone.</string>
+</resources>

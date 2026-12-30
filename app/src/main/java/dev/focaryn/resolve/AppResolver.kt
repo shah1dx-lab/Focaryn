@@ -70,8 +70,12 @@ object AppResolver {
         // One line per package id. An installed line wins over an online line.
         val seen = HashSet<String>()
         val merged = ArrayList<Candidate>()
+        // An online line that is dropped may still hold the only logo address: keep it.
+        val icons = HashMap<String, String>()
+        for (c in found) if (c.icon.isNotEmpty()) icons.putIfAbsent(c.pkg.lowercase(Locale.ROOT), c.icon)
         for (c in found.sortedBy { if (it.installed) 0 else 1 }) {
-            if (seen.add(c.pkg.lowercase(Locale.ROOT))) merged.add(c)
+            val key = c.pkg.lowercase(Locale.ROOT)
+            if (seen.add(key)) merged.add(if (c.icon.isEmpty()) c.copy(icon = icons[key] ?: "") else c)
         }
         // Online ids on the phone-needs list are kept too; online ids with a warning get it.
         val fixed = merged.map {

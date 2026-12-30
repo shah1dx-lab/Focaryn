@@ -52,7 +52,7 @@ cleared or uninstalled. The only way out of a lock is the way you set up when yo
 | | |
 |---|---|
 | **Block apps** | Type a name or a package. Focaryn shows exactly which installed apps match *before* you confirm. Locked apps are hidden and uninstalled, and if they come back they go again within seconds. |
-| **Block websites in every browser** | A site and all its subdomains, in the browsers that obey the system proxy and browser policy Focaryn sets. No VPN. A coverage test shows which of your browsers were really measured as blocked. |
+| **Block websites in every browser** | A site and all its subdomains. **Browser watch** reads the address bar and pushes a blocked site away, in Firefox and other browsers too. The system proxy and browser policy block sites as well. No VPN. |
 | **Locks that mean it** | **Permanent**, **Time lock**, **Time lock + password**, and **Schedule**. Each app or site gets its own lock. A lock can only get stricter, never weaker. |
 | **A clock you can't change** | Time locks run on the public [drand](https://drand.love) network clock, not on your phone's clock. Changing the date, the time or the time zone does nothing. |
 | **Password you can't read** | For a time lock with a password, the code is sealed with drand time-lock encryption. Nobody, including you, can open it before the end. |
@@ -76,7 +76,7 @@ flowchart LR
     B -->|Schedule| C
     C --> E["Focaryn as<br/>Device Owner"]
     E --> F["Apps: hidden, removed<br/>or paused"]
-    E --> G["Sites: system proxy +<br/>browser policy"]
+    E --> G["Sites: Browser watch,<br/>system proxy, browser policy"]
     G --> H["Blocked site can't be opened"]
 ```
 
@@ -87,6 +87,10 @@ flowchart LR
   tiny server that listens on `127.0.0.1` and is reachable from your phone only. Every other site
   goes out directly: your normal traffic never passes through Focaryn. On Chrome-family browsers it
   also writes a browser URL blocklist.
+- **Browser watch.** An accessibility service that you switch on. Android sends it events from web
+  browsers only. It reads the address bar, skips the web page, and when the address is a blocked
+  site it sends the browser to another page or goes back. While a site is locked, Focaryn switches
+  the service back on if something turns it off (needs the second command below).
 - **Time.** Locks store a drand *round number*, not a clock time. The app checks the real time with
   drand (and, for plain time locks only, the date header of a few big sites as a backup). After a
   reboot a time lock stays locked until the time was verified again.
@@ -122,10 +126,14 @@ adb shell dpm set-device-owner dev.focaryn/dev.focaryn.AdminReceiver
 adb shell pm grant dev.focaryn android.permission.WRITE_SECURE_SETTINGS
 ```
 
-The second line is optional. It only lets Focaryn switch wireless debugging off for you.
+The second line is optional. It lets Focaryn switch wireless debugging off for you, and switch Browser
+watch on (and keep it on) by itself.
 
 **5. Open Focaryn.** Read and accept the agreement, follow **Setup** (it includes unrestricted
-battery use), add what you want to block, and lock it.
+battery use and turning on **Browser watch**), add what you want to block, and lock it.
+
+If Android says the accessibility setting is restricted: open Focaryn's **App info**, tap the three
+dots, **Allow restricted settings**, then try again.
 
 > **Start small.** Your first lock should be a 5 minute **Time lock** on an app you can reinstall,
 > so you can see how it behaves on your phone. Becoming Device Owner is a one-way door: Android does
@@ -168,6 +176,8 @@ Updates are made to install **over** the old version, with nothing to reset or s
   moment the new version is installed. The Log shows *"Focaryn was updated to … All N items and
   settings were kept"*.
 - New settings, such as a new theme, appear with a sensible default. Nothing you chose is changed.
+- **From 2.2.0 to 2.3.0:** the agreement is shown once more, because it now describes Browser watch.
+  Your locks stay in force the whole time. Afterwards, turn on Browser watch in the Sites tab.
 
 How to update: open the new APK from the [Releases page](https://github.com/shah1dx-lab/Focaryn/releases)
 and tap **Update**, or add this repository to [Obtainium](https://obtainium.imranr.dev) and it will
@@ -175,8 +185,10 @@ tell you when a new release is out. Do **not** uninstall first: you can't, and y
 
 ## Privacy
 
-Focaryn does not read your messages, files, photos or app content, has no account and no analytics,
-and never sends your list of installed apps anywhere. Everything that leaves the phone:
+Focaryn does not read your messages, files or photos, has no account and no analytics, and never
+sends your list of installed apps anywhere. With Browser watch on it reads the address bar of your
+browsers, on the phone only: addresses are not stored or sent, and a blocked one is noted in the Log.
+Everything that leaves the phone:
 
 | What | Where | Why |
 |---|---|---|
@@ -184,7 +196,8 @@ and never sends your list of installed apps anywhere. Everything that leaves the
 | Backup time (plain time locks only) | the date header of `cloudflare.com`, `wikipedia.org`, `microsoft.com` | When drand cannot be reached |
 | The words you type in the add box | `search.f-droid.org`, `ws75.aptoide.com`, `www.wikidata.org` | Finding app and site names |
 | A site's name | `icons.duckduckgo.com` | Its logo |
-| Your browser, when it opens a plain `http://` page of a site you blocked | `www.oggy-oggy.com` | Where that page is sent |
+| The package id or name of an added app that is not installed | `ws75.aptoide.com`, `search.f-droid.org`, `play.google.com`, and the logo address they give | Its logo |
+| Your browser, when it opens a blocked site (plain `http://` pages, or any page with Browser watch on) | `www.oggy-oggy.com` | Where that page is sent |
 
 Those services can see your phone's internet address, like any website. Blocked sites are answered
 by a small server on `127.0.0.1` inside the phone. The full text is the agreement inside the app.
@@ -198,9 +211,10 @@ Focaryn is built to be hard to undo from inside the phone. This is what it does 
   them too (for example Tor inside Termux, or a Tor window inside a browser).
 - A copy of an app with a new package name and a new signing key gets through until you add it.
   A listed app can exist for about a second before it is removed.
-- **Sites:** no root-free, VPN-free method covers every browser. Firefox-family browsers, apps that
-  ignore the system proxy, mirror and translate proxies, web archives and links made of a raw IP
-  address can get around it. The coverage test shows what was measured on *your* phone.
+- **Sites:** Browser watch works in browsers that show their address bar to Android. A browser that
+  hides it, pages opened inside other apps, mirror and translate proxies, web archives and links made
+  of a raw IP address can get around it. A blocked page can appear for a moment before it is pushed
+  away. With Browser watch off, Firefox-family browsers are not covered.
 - A running Shizuku is itself a shell on the phone. The optional debugging protection closes the
   wireless-debugging door; the rest is the Device Owner self-protection.
 - Battery savers can delay timers. Setup asks for unrestricted battery use.
@@ -211,18 +225,19 @@ Focaryn is built to be hard to undo from inside the phone. This is what it does 
 ## FAQ
 
 **How do I block apps on Android so I can't uninstall the blocker or turn it off?**
-Use a blocker that is Device Owner instead of one that relies on an accessibility service or a VPN.
-A Device Owner app is protected by Android itself. Focaryn does this: it can't be uninstalled or
-cleared from Settings, and a lock only ends the way you set it.
+Use a blocker that is Device Owner. A blocker that is only an accessibility service or a VPN can be
+switched off and uninstalled. A Device Owner app is protected by Android itself: Focaryn can't be
+uninstalled or cleared from Settings, a lock only ends the way you set it, and Focaryn switches its
+Browser watch back on if it is turned off while a site is locked.
 
 **Can I block websites on Android without a VPN and without root?**
-Yes. Focaryn sets a system proxy rule that sends only the blocked hosts to a local server on the
-phone, and writes a URL blocklist for browsers that support one. No VPN profile, no root.
+Yes. Browser watch reads the address bar, a system proxy rule sends only the blocked hosts to a local
+server on the phone, and browsers that support it get a URL blocklist. No VPN profile, no root.
 
 **Does it block a website in every browser?**
-In every browser that follows the system proxy or the browser policy, which includes Chrome. It does
-not cover every browser (Firefox-family browsers are the usual exception). The coverage test tells
-you which of *your* browsers are really covered.
+With Browser watch on, in every browser that shows its address bar to Android, Firefox included.
+Chrome also blocks by itself through browser policy. A new browser does not need to be added or
+tested first.
 
 **Can I block an app and stop myself from installing it again?**
 Yes. Locked apps are removed, and every time a matching app is installed or updated Focaryn removes

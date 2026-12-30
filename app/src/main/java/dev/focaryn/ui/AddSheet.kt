@@ -42,6 +42,7 @@ import dev.focaryn.data.ItemKind
 import dev.focaryn.data.ItemStatus
 import dev.focaryn.data.Items
 import dev.focaryn.engine.Apps
+import dev.focaryn.engine.AppLogos
 import dev.focaryn.engine.IconCache
 import dev.focaryn.engine.Mirror
 import dev.focaryn.lock.ItemData
@@ -271,9 +272,9 @@ private fun saveDraft(ctx: android.content.Context, typed: String, lines: List<L
     val rule = RuleBuilder.toRule(lines, ticks)
     if (rule.isEmpty()) return
     val title = RuleBuilder.title(typed, lines, ticks)
-    val iconPkg = lines.firstOrNull {
-        it.kind == LineKind.PACKAGE && it.installed && it.enabled && (ticks[it.id] ?: it.ticked)
-    }?.value ?: ""
+    val picked = lines.filter { it.kind == LineKind.PACKAGE && it.enabled && (ticks[it.id] ?: it.ticked) }
+    // The logo comes from an installed pick when there is one.
+    val iconPkg = (picked.firstOrNull { it.installed } ?: picked.firstOrNull())?.value ?: ""
     val logo = if (iconPkg.isNotEmpty()) IconCache.save(ctx, iconPkg) else ""
     val id = UUID.randomUUID().toString()
     val data = ItemData(app = rule, iconPkg = iconPkg, logo = logo)
@@ -281,5 +282,7 @@ private fun saveDraft(ctx: android.content.Context, typed: String, lines: List<L
     if (ok) {
         EventLog.add(ctx, Cat.APPS, "Added $title as a draft", id)
         Mirror.write(ctx)
+        // Not on the phone: fetch the logo now, in the background.
+        if (logo.isEmpty()) AppLogos.fetch(ctx, id, lines.filter { it.iconUrl.isNotEmpty() }.associate { it.value to it.iconUrl })
     }
 }

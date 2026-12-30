@@ -52,7 +52,7 @@ class AgreementPureTest {
     fun everyListedNetworkHostIsInTheText() {
         val t = AgreementText.fullText()
         for (h in listOf("api.drand.sh", "api2.drand.sh", "api3.drand.sh", "drand.cloudflare.com", "api.drand.secureweb3.com",
-            "search.f-droid.org", "ws75.aptoide.com", "www.wikidata.org", "icons.duckduckgo.com", "www.oggy-oggy.com")) {
+            "search.f-droid.org", "ws75.aptoide.com", "www.wikidata.org", "icons.duckduckgo.com", "www.oggy-oggy.com", "play.google.com")) {
             assertTrue("host not listed: $h", t.contains(h))
         }
     }

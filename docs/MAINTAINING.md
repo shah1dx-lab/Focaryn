@@ -60,6 +60,9 @@ Stored data must stay readable by every later version.
 - Keep `applicationId` (`dev.focaryn`) and the admin receiver class name (`dev.focaryn.AdminReceiver`):
   Device Owner is stored by that component name.
 - Do not add a user restriction that blocks installing apps or APK files: that would stop the update itself.
+- Keep the class name `dev.focaryn.watch.WatchService`: Android remembers the accessibility switch by
+  that name, and renaming it turns Browser watch off for everyone who updates.
+- When a browser changes its address bar, add the new view id in `watch/WatchRules.kt` (with a test).
 
 ## 4. Before a release, on a phone
 

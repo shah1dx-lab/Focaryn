@@ -82,6 +82,40 @@ object Http {
         }
     }
 
+    /**
+     * Only the beginning of a page, at most [max] bytes. For pages that are long but name what we
+     * need at the top.
+     */
+    fun getStart(url: String, max: Int = 900_000, timeoutMs: Int = 6000): String? {
+        var c: HttpURLConnection? = null
+        return try {
+            c = URL(url).openConnection(Proxy.NO_PROXY) as HttpURLConnection
+            c.connectTimeout = timeoutMs
+            c.readTimeout = timeoutMs
+            c.instanceFollowRedirects = true
+            c.useCaches = false
+            c.setRequestProperty("User-Agent", UA)
+            if (c.responseCode != 200) return null
+            val out = ByteArrayOutputStream()
+            val buf = ByteArray(8192)
+            c.inputStream.use { ins ->
+                while (out.size() < max) {
+                    val n = ins.read(buf)
+                    if (n < 0) break
+                    out.write(buf, 0, n)
+                }
+            }
+            out.toString("UTF-8")
+        } catch (_: Throwable) {
+            null
+        } finally {
+            try {
+                c?.disconnect()
+            } catch (_: Throwable) {
+            }
+        }
+    }
+
     /** Percent-encode one query value. */
     fun enc(s: String): String = java.net.URLEncoder.encode(s, "UTF-8")
 }

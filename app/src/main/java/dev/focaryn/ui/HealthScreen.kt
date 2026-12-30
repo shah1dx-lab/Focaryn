@@ -175,6 +175,16 @@ fun HealthScreen(state: AppState, onBack: () -> Unit) {
                 Text("Sites", color = c.text, fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.height(6.dp))
                 Row3("Method", null, site.method.label + ", " + site.domains + " site(s) locked", "sites.method")
+                Row3(
+                    "Browser watch",
+                    if (site.domains > 0) state.watchRunning else null,
+                    when {
+                        state.watchRunning -> "On"
+                        state.watchOn -> "Switched on, but not running"
+                        else -> "Off. Turn it on in the Sites tab"
+                    },
+                    "watch.what",
+                )
                 val needsProxy = site.method == dev.focaryn.data.SiteMethod.FULL && site.domains > 0
                 Row3(
                     "Local site blocker",

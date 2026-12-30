@@ -25,6 +25,8 @@ import dev.focaryn.lock.Fmt
 import dev.focaryn.lock.ItemData
 import dev.focaryn.lock.LockType
 import dev.focaryn.net.TrustedClock
+import dev.focaryn.watch.Watch
+import dev.focaryn.watch.WatchService
 
 /**
  * One "tick" does everything, in this order:
@@ -47,6 +49,7 @@ object Guardian {
         SyncJobService::class.java,
         LockAnchorService::class.java,
         SiteSinkService::class.java,
+        WatchService::class.java,
     )
 
     private fun prefs(c: Context) =
@@ -93,7 +96,8 @@ object Guardian {
         // 5. Apps.
         Apps.sweep(c, why)
 
-        // 6. Sites: system proxy, browser policy, browser guard.
+        // 6. Sites: Browser watch stays on, then system proxy, browser policy, browser guard.
+        guard { Watch.keepOn(c) }
         guard { Sites.sync(c, why) }
 
         // 7. Debug window (one step of the state machine).

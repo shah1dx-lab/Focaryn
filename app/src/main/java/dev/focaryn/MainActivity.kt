@@ -15,6 +15,7 @@ import dev.focaryn.data.AppSettings
 import dev.focaryn.data.Cat
 import dev.focaryn.data.EventLog
 import dev.focaryn.data.ThemeMode
+import dev.focaryn.engine.AppLogos
 import dev.focaryn.engine.Mirror
 import dev.focaryn.net.TrustedClock
 import dev.focaryn.ui.AgreementReadOnly
@@ -66,7 +67,10 @@ class MainActivity : ComponentActivity() {
             FocarynTheme(theme, amoled) {
                 if (!agreed) {
                     // Nothing else is reachable until the agreement is accepted. Locks that exist keep working.
-                    AgreementScreen(settings = settings, onAccepted = { agreed = true })
+                    AgreementScreen(settings = settings, onAccepted = {
+                        agreed = true
+                        fillLogos()
+                    })
                     return@FocarynTheme
                 }
                 when (screen) {
@@ -105,6 +109,16 @@ class MainActivity : ComponentActivity() {
             Mirror.restoreIfNeeded(applicationContext)
             Guardian.tick(applicationContext, "open")
             runOnUiThread { state.refresh() }
+            fillLogos()
+        }
+    }
+
+    /** Older items that still show a letter instead of a logo. Only after the agreement is accepted. */
+    private fun fillLogos() {
+        lifecycleScope.launch(Dispatchers.IO) {
+            if (AppSettings.get(applicationContext).agreementVersion >= AgreementText.VERSION) {
+                AppLogos.backfill(applicationContext)
+            }
         }
     }
 }

@@ -33,8 +33,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private fun coverLine(b: Sites.BrowserInfo): String = when {
+private fun coverLine(b: Sites.BrowserInfo, watching: Boolean, leftAlone: Set<String>): String = when {
     b.tested == Cover.COVERED -> "Covered: its requests reach Focaryn"
+    watching && b.pkg in leftAlone -> "Blocks your sites by itself"
+    watching -> "Browser watch blocks your sites here"
     b.tested == Cover.NOT_COVERED -> "Not covered: it ignores the system rules"
     b.effective == Cover.NOT_COVERED -> "Not covered (assumed, Firefox family). Test to be sure"
     else -> "Not tested yet"
@@ -53,6 +55,7 @@ fun CoverageCard(state: AppState, onOpen: () -> Unit) {
     val summary = when {
         list == null -> "Checking..."
         list.isEmpty() -> "No browsers found"
+        state.watchRunning -> "Browser watch covers them. Browsers found: ${list.size}"
         else -> {
             val cov = list.count { it.tested == Cover.COVERED }
             val no = list.count { it.effective == Cover.NOT_COVERED }
@@ -82,8 +85,10 @@ fun CoverageSheet(state: AppState, onDismiss: () -> Unit) {
     var browsers by remember { mutableStateOf<List<Sites.BrowserInfo>>(emptyList()) }
     var testing by remember { mutableStateOf<String?>(null) }
     val results = remember { mutableStateMapOf<String, String>() }
+    var leftAlone by remember { mutableStateOf<Set<String>>(emptySet()) }
     LaunchedEffect(bump) {
         browsers = withContext(Dispatchers.IO) { Sites.browsers(ctx) }
+        leftAlone = withContext(Dispatchers.IO) { Sites.leftAlone(ctx) }
     }
 
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = c.surface) {
@@ -99,7 +104,11 @@ fun CoverageSheet(state: AppState, onDismiss: () -> Unit) {
             }
             Spacer(Modifier.height(4.dp))
             Text(
-                "A test turns the system rules on for about a minute, opens a test page in that browser, and waits 10 seconds to see if the request reaches Focaryn.",
+                if (state.watchRunning) {
+                    "Browser watch is on, so no browser is stopped. A test only shows whether the system rules reach a browser as well."
+                } else {
+                    "A test turns the system rules on for about a minute, opens a test page in that browser, and waits 10 seconds to see if the request reaches Focaryn."
+                },
                 color = c.muted, fontSize = 13.sp,
             )
             if (!state.deviceOwner) {
@@ -112,7 +121,11 @@ fun CoverageSheet(state: AppState, onDismiss: () -> Unit) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(b.label, color = c.text, fontWeight = FontWeight.SemiBold)
-                            Text(coverLine(b), color = if (b.tested == Cover.COVERED) c.ok else c.muted, fontSize = 12.sp)
+                            Text(
+                                coverLine(b, state.watchRunning, leftAlone),
+                                color = if (b.tested == Cover.COVERED || state.watchRunning) c.ok else c.muted,
+                                fontSize = 12.sp,
+                            )
                             if (b.suspended) Text("Stopped by the browser guard", color = c.muted, fontSize = 12.sp)
                         }
                         WithHelp("sites.test") {

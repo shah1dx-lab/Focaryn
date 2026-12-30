@@ -23,6 +23,19 @@ to be checked on a real phone. Use a phone you can factory reset, and start with
 | 8 | Open Coverage and test your browsers | Each browser shows covered or not covered |
 | 9 | Use a bank app, a video app and a chat app | Normal speed, nothing blocked |
 
+## Browser watch (new in 2.3.0)
+
+Lock a test site with a short Time lock and turn Browser watch on in the Sites tab.
+
+| # | Do this | You should see |
+|---|---|---|
+| 9a | Open the site in Firefox | "Focaryn blocked …" and the browser moves to oggy-oggy.com or goes back |
+| 9b | Do the same in every other browser on the phone | The same. Note any browser where nothing happens |
+| 9c | Open a different site, and search for the blocked site's name | Both work normally |
+| 9d | Install a new browser and open the blocked site in it | Blocked. The browser itself is not frozen |
+| 9e | Switch Browser watch off in Android's accessibility settings | It comes back on by itself (needs the secure settings permission) |
+| 9f | Restart the phone, open the blocked site again | Still blocked, Health shows Browser watch "On" |
+
 ## Schedule
 
 | # | Do this | You should see |
@@ -38,7 +51,7 @@ to be checked on a real phone. Use a phone you can factory reset, and start with
 | 13 | `pm clear dev.focaryn` | Refused |
 | 14 | `pm disable dev.focaryn/dev.focaryn.AdminReceiver` | Refused, or switched back on at the next check |
 
-## Updating (new in 2.2.0)
+## Updating
 
 Run these with the **old** version installed and a few things locked: one app, one site, one
 Time lock, one Schedule, and one Permanent lock on a throwaway app.
@@ -46,10 +59,11 @@ Time lock, one Schedule, and one Permanent lock on a throwaway app.
 | # | Do this | You should see |
 |---|---|---|
 | 15 | Install the new APK over the old one (tap Update) | "App updated", no error |
-| 16 | Open Focaryn | No agreement screen again, same items, same lock types and end times |
+| 16 | Open Focaryn | Same items, same lock types and end times. The agreement shows again only if its text changed (it did in 2.3.0) |
 | 17 | Open the Log | "Focaryn was updated to … All N items and settings were kept" |
 | 18 | Open Health | Device Owner still active, all rows as before |
 | 19 | Open the blocked site, check the locked app | Still blocked |
+| 19a | Look at items that showed a letter instead of a logo | The logo appears within a minute, with internet on |
 | 20 | Change the theme, update again | The theme and every other setting are as they were |
 
 If an update says "App not installed", the signing key or `versionCode` is wrong: the new APK was

@@ -11,6 +11,8 @@ data class Candidate(
     val skipped: Boolean = false,
     /** A yellow warning line (Shizuku, Play services), or empty. The app can still be locked. */
     val warn: String = "",
+    /** Address of the app's logo, when the look-up gave one. */
+    val icon: String = "",
 )
 
 /** What the resolver found. [notes] holds one grey line per source that failed or was skipped. */

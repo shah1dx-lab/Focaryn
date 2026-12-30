@@ -37,6 +37,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.focaryn.watch.Watch
 
 /**
  * Setup: numbered cards with copy buttons for the adb commands, each ending with the output to
@@ -100,7 +101,7 @@ fun SetupScreen(state: AppState, onBack: () -> Unit) {
                 number = 3,
                 title = "Allow it to close wireless debugging",
                 done = state.secureSettings,
-                body = "One permission, given once. It lets Focaryn switch wireless debugging off after Shizuku has started.",
+                body = "One permission, given once. It lets Focaryn switch wireless debugging off after Shizuku has started, and keep Browser watch switched on.",
                 command = secureCmd,
                 expect = "Nothing is printed when it works",
                 helpId = "perm.secure",
@@ -126,6 +127,23 @@ fun SetupScreen(state: AppState, onBack: () -> Unit) {
                 },
             )
 
+            StepCard(
+                number = 5,
+                title = "Turn on Browser watch",
+                done = state.watchOn,
+                body = "Blocks your locked sites inside every browser, Firefox too. Focaryn only sees web browsers. " +
+                    "If the button opens Android's list instead, tap Focaryn Browser watch and switch it on. " +
+                    "If Android says it is restricted, open App info, tap the three dots, then Allow restricted settings.",
+                helpId = "watch.what",
+                actionLabel = if (state.watchOn) null else "Turn on Browser watch",
+                onAction = {
+                    if (!Watch.turnOn(ctx)) Watch.openSettings(ctx)
+                    state.refresh()
+                },
+                secondLabel = if (state.watchOn) null else "Open App info",
+                onSecond = { Watch.openAppInfo(ctx) },
+            )
+
             WithHelp("setup.check") { PrimaryButton("Check again", onClick = { state.refresh() }) }
             Spacer(Modifier.height(24.dp))
         }
@@ -143,6 +161,8 @@ private fun StepCard(
     helpId: String? = null,
     actionLabel: String? = null,
     onAction: (() -> Unit)? = null,
+    secondLabel: String? = null,
+    onSecond: (() -> Unit)? = null,
 ) {
     val c = Focary.colors
     val clipboard = LocalClipboardManager.current
@@ -183,6 +203,10 @@ private fun StepCard(
         if (actionLabel != null && onAction != null) {
             Spacer(Modifier.height(10.dp))
             SecondaryButton(actionLabel, onClick = onAction)
+        }
+        if (secondLabel != null && onSecond != null) {
+            Spacer(Modifier.height(6.dp))
+            SecondaryButton(secondLabel, onClick = onSecond)
         }
     }
 }

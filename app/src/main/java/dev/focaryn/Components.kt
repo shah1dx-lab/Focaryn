@@ -94,6 +94,13 @@ class EnforceService : Service() {
         }
     }
 
+    // Accessibility switched: Browser watch goes back on, or the browser guard takes over.
+    private val watchObserver = object : ContentObserver(handler) {
+        override fun onChange(selfChange: Boolean) {
+            Thread { Guardian.tick(applicationContext, "accessibility") }.start()
+        }
+    }
+
     // ...and every 2 seconds while a window is armed or open (in case a change is missed).
     private val poll = object : Runnable {
         override fun run() {
@@ -127,6 +134,9 @@ class EnforceService : Service() {
         }
         registerReceiver(pkgReceiver, f, Context.RECEIVER_EXPORTED)
         guard { contentResolver.registerContentObserver(Settings.Global.getUriFor("adb_wifi_enabled"), false, adbObserver) }
+        for (name in listOf(Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES, Settings.Secure.ACCESSIBILITY_ENABLED)) {
+            guard { contentResolver.registerContentObserver(Settings.Secure.getUriFor(name), false, watchObserver) }
+        }
         handler.post(loop)
         handler.post(poll)
     }
@@ -138,6 +148,7 @@ class EnforceService : Service() {
         handler.removeCallbacks(poll)
         guard { unregisterReceiver(pkgReceiver) }
         guard { contentResolver.unregisterContentObserver(adbObserver) }
+        guard { contentResolver.unregisterContentObserver(watchObserver) }
         super.onDestroy()
     }
 

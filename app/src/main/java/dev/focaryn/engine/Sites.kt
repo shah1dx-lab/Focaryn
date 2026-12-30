@@ -23,16 +23,19 @@ import dev.focaryn.data.SiteMethod
 import dev.focaryn.guard
 import dev.focaryn.lock.ItemData
 import dev.focaryn.net.TrustedClock
+import dev.focaryn.watch.Watch
+import dev.focaryn.watch.WatchRules
 import org.json.JSONArray
 
 /**
- * Site blocking on the phone. Three layers, all driven from
+ * Site blocking on the phone. Three system layers, all driven from
  * one place so the tick can simply call [sync]:
  *  1. the system proxy: a PAC file served by [SiteSink], set with setRecommendedGlobalProxy;
  *  2. browser policy: a URL blocklist written with setApplicationRestrictions (Chrome family);
  *  3. the browser guard: warn about, or suspend, a browser that neither layer reaches.
  * Everything here is Device Owner only. How far each layer reaches depends on the browser, which
- * is why the coverage test and the browser guard exist.
+ * is why the coverage test and the browser guard exist. Browser watch ([Watch]) is a fourth layer:
+ * while it runs, sites are blocked inside every browser and the guard stops none of them.
  */
 object Sites {
     private const val MAX_POLICY = 1000
@@ -335,6 +338,35 @@ object Sites {
         ""
     }
 
+    /** The package names of the installed browsers, for Browser watch. */
+    fun browserPackages(c: Context): Set<String> {
+        val pm = c.packageManager
+        val out = HashSet<String>()
+        for (url in listOf("https://example.com/", "http://example.com/")) {
+            val probe = Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE)
+            val found = try {
+                pm.queryIntentActivities(probe, PackageManager.MATCH_ALL)
+            } catch (_: Throwable) {
+                emptyList()
+            }
+            for (ri in found) ri.activityInfo?.packageName?.let { out.add(it) }
+        }
+        out.remove(c.packageName)
+        return out
+    }
+
+    /** Browsers that block the locked sites by themselves, so Browser watch has nothing to do there. */
+    fun leftAlone(c: Context): Set<String> {
+        if (AppSettings.get(c).siteMethod == SiteMethod.OFF) return emptySet()
+        val p = prefs(c)
+        val written = p.getStringSet("policy_pkgs", emptySet()) ?: emptySet()
+        val proxyOn = !p.getString("proxy_url", "").isNullOrEmpty() && p.getString("proxy_err", "").isNullOrEmpty()
+        val pm = c.packageManager
+        val all = browserPackages(c)
+        val covered = all.filter { coverageOf(c, it, versionOf(pm, it)) == Cover.COVERED }
+        return all.filter { WatchRules.leftAlone(it, written, covered, proxyOn) }.toSet()
+    }
+
     /** Every app that can open an https link, minus Focaryn itself. */
     fun browsers(c: Context): List<BrowserInfo> {
         val pm = c.packageManager
@@ -449,7 +481,7 @@ object Sites {
         val mode = AppSettings.get(c).browserGuard
         val list = browsers(c)
         val rows = list.map { BrowserRow(it.pkg, it.label, it.tested, it.canSuspend) }
-        val plan = GuardPlan.decide(mode, hasLock, rows)
+        val plan = GuardPlan.decide(mode, hasLock, rows, watching = Watch.active(c))
         val skip = if (testActive(c)) rows.map { it.pkg }.toSet() else emptySet()
         val names = list.associate { it.pkg to it.label }
 

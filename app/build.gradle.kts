@@ -20,8 +20,8 @@ android {
         minSdk = 30
         targetSdk = 34
         // versionCode must grow with every release that should update an installed copy.
-        versionCode = 4
-        versionName = "2.2.0"
+        versionCode = 5
+        versionName = "2.3.0"
     }
 
     signingConfigs {

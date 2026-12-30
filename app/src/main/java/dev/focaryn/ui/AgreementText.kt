@@ -5,7 +5,7 @@ package dev.focaryn.ui
  * Plain words, not legal advice. Raise [VERSION] when the text changes: the screen is then shown again.
  */
 object AgreementText {
-    const val VERSION = 1
+    const val VERSION = 2
     const val COUNTDOWN_SEC = 60
     const val REPO_URL = "https://github.com/shah1dx-lab/Focaryn"
 
@@ -48,7 +48,11 @@ object AgreementText {
             "So Android does not put Focaryn to sleep and pause your locks.",
         "Change secure settings (WRITE_SECURE_SETTINGS)" to
             "To switch wireless debugging off by itself after Shizuku has started, so debugging cannot be used to undo a " +
-            "lock. You give it once with a command.",
+            "lock, and to keep Browser watch switched on while a site is locked. You give it once with a command.",
+        "Accessibility service (Browser watch, only if you switch it on)" to
+            "To block your locked sites inside every browser. Android sends it events from web browsers only. It reads the " +
+            "browser's address bar and buttons, skips the web page, and moves the browser away when the address is a " +
+            "locked site.",
         "Shizuku access (moe.shizuku.manager.permission.API_V23)" to
             "Only to see whether Shizuku is running, so Focaryn knows when it can close wireless debugging. Focaryn does " +
             "not run commands through Shizuku.",
@@ -63,6 +67,8 @@ object AgreementText {
                 "Focaryn is a tool for your own phone. It stops you from opening apps and sites that you choose. It uses a " +
                     "special Android power called Device Owner. With it, Focaryn can hide or remove the apps you pick, pause " +
                     "apps on a schedule, block sites, and stop itself from being uninstalled, stopped or reset from inside the phone.",
+                "If you turn on Browser watch, Focaryn also reads the address bar of your browsers and sends them away " +
+                    "from locked sites. While a site is locked it switches Browser watch back on if something turns it off.",
             ),
         ),
         Section(
@@ -100,9 +106,13 @@ object AgreementText {
             listOf(
                 "Focaryn has no account, no ads and no analytics. It does not collect your data and the author never " +
                     "receives anything. Your items, locks, log and settings stay on this phone.",
-                "Focaryn does not read your messages, photos, passwords, files or app content. It cannot see your browsing: " +
-                    "only requests to sites you blocked are sent to a small server on the phone itself (127.0.0.1); " +
-                    "everything else goes out as normal. Focaryn never sends your list of installed apps anywhere.",
+                "Focaryn does not read your messages, photos, passwords or files. Without Browser watch it cannot see your " +
+                    "browsing: only requests to sites you blocked are sent to a small server on the phone itself " +
+                    "(127.0.0.1); everything else goes out as normal.",
+                "With Browser watch on, Focaryn reads the address shown in your browsers and compares it with your locked " +
+                    "sites on the phone. Addresses are not saved and not sent anywhere. When it blocks one, the site name " +
+                    "and the browser are written in the Log on this phone.",
+                "Focaryn never sends your list of installed apps anywhere.",
                 "The only things that leave the phone are:",
             ),
             bullets = listOf(
@@ -112,9 +122,12 @@ object AgreementText {
                 "The words you type in the add box, sent to F-Droid (search.f-droid.org), Aptoide (ws75.aptoide.com) and " +
                     "Wikidata (www.wikidata.org) to find names.",
                 "A site's name, sent to icons.duckduckgo.com to get its logo.",
+                "To get the logo of an app you added that is not installed: its package id or name, sent to Aptoide " +
+                    "(ws75.aptoide.com), F-Droid (search.f-droid.org) or Google Play (play.google.com), and then the logo " +
+                    "file itself is downloaded from the address they give.",
                 "When someone opens a plain http page of a site you blocked, the browser is sent on to " +
-                    "https://www.oggy-oggy.com (a children's cartoon site). Pages that use https cannot be redirected: " +
-                    "the browser just cannot open them.",
+                    "https://www.oggy-oggy.com (a children's cartoon site). The system rules cannot redirect pages that use " +
+                    "https: the browser just cannot open them. Browser watch sends the browser to the same site.",
                 "These services can see your phone's internet address, as any website would.",
             ),
         ),

@@ -20,6 +20,8 @@ data class Line(
     val enabled: Boolean = true,
     /** PACKAGE lines only: false when the app is not on the phone yet. */
     val installed: Boolean = true,
+    /** PACKAGE lines only: the logo address from the look-up, or "". */
+    val iconUrl: String = "",
 )
 
 /**
@@ -113,7 +115,7 @@ object RuleBuilder {
             val on = !c.skipped && (c.installed || nameHit)
             val note = c.pkg + " · " + c.source + (if (c.skipped) " · the phone needs it, kept" else "") +
                 (if (c.warn.isNotEmpty()) " · " + c.warn else "")
-            lines.add(Line("pkg:" + c.pkg, LineKind.PACKAGE, c.pkg, c.name, note, on, !c.skipped, c.installed))
+            lines.add(Line("pkg:" + c.pkg, LineKind.PACKAGE, c.pkg, c.name, note, on, !c.skipped, c.installed, c.icon))
         }
         val pickedPkgs = lines.filter { it.kind == LineKind.PACKAGE && it.ticked }
 

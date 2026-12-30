@@ -12,6 +12,7 @@ import dev.focaryn.data.ItemKind
 import dev.focaryn.data.ItemStatus
 import dev.focaryn.data.Items
 import dev.focaryn.net.TrustedClock
+import dev.focaryn.watch.Watch
 
 /** What the screens show about the phone. Refreshed when the app comes to the front. */
 class AppState(private val app: Context) {
@@ -28,6 +29,12 @@ class AppState(private val app: Context) {
 
     /** True while at least one SITE item is locked (the site settings can then only get stricter). */
     var siteLocked by mutableStateOf(false)
+        private set
+
+    /** Browser watch is switched on in Android, and whether its service is running. */
+    var watchOn by mutableStateOf(false)
+        private set
+    var watchRunning by mutableStateOf(false)
         private set
 
     /** Bumped on every refresh so lists reload. */
@@ -52,6 +59,8 @@ class AppState(private val app: Context) {
         anyLocked = Items.anyLocked(app)
         siteLocked = Items.list(app, ItemKind.SITE).any { it.status == ItemStatus.LOCKED }
         clockVerified = TrustedClock.status(app).verified
+        watchOn = Watch.enabled(app)
+        watchRunning = Watch.active(app)
         tick += 1
     }
 }

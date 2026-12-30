@@ -69,6 +69,7 @@ import dev.focaryn.data.Item
 import dev.focaryn.data.ItemKind
 import dev.focaryn.data.ItemStatus
 import dev.focaryn.data.Items
+import dev.focaryn.engine.AppLogos
 import dev.focaryn.engine.IconCache
 import dev.focaryn.lock.ItemData
 import dev.focaryn.lock.LockType
@@ -199,7 +200,7 @@ fun HomeScreen(state: AppState, onSettings: () -> Unit) {
 @Composable
 private fun ItemsTab(kind: ItemKind, state: AppState, onCoverage: () -> Unit) {
     val ctx = LocalContext.current
-    val rows = remember(state.tick, kind) { Items.list(ctx, kind) }
+    val rows = remember(state.tick, kind, AppLogos.revision) { Items.list(ctx, kind) }
     var phoneNow by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) {
         while (true) {
@@ -215,7 +216,14 @@ private fun ItemsTab(kind: ItemKind, state: AppState, onCoverage: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         item {
-            if (kind == ItemKind.APP) StatusStrip(state) else CoverageCard(state, onCoverage)
+            if (kind == ItemKind.APP) {
+                StatusStrip(state)
+            } else {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    WatchCard(state)
+                    CoverageCard(state, onCoverage)
+                }
+            }
         }
         if (rows.isEmpty()) {
             item { EmptyState(if (kind == ItemKind.APP) "Nothing here yet. Add an app, then lock it." else "Nothing here yet. Add a site, then lock it.") }
