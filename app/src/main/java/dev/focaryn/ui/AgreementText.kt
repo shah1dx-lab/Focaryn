@@ -5,7 +5,7 @@ package dev.focaryn.ui
  * Plain words, not legal advice. Raise [VERSION] when the text changes: the screen is then shown again.
  */
 object AgreementText {
-    const val VERSION = 2
+    const val VERSION = 3
     const val COUNTDOWN_SEC = 60
     const val REPO_URL = "https://github.com/shah1dx-lab/Focaryn"
 
@@ -53,6 +53,9 @@ object AgreementText {
             "To block your locked sites inside every browser. Android sends it events from web browsers only. It reads the " +
             "browser's address bar and buttons, skips the web page, and moves the browser away when the address is a " +
             "locked site.",
+        "Phone calls (READ_PHONE_STATE, ANSWER_PHONE_CALLS)" to
+            "Only for Sleep mode: to notice a ringing call on the lock screen and to open, answer or end it. Focaryn " +
+            "does not read your call list or numbers and records nothing.",
         "Shizuku access (moe.shizuku.manager.permission.API_V23)" to
             "Only to see whether Shizuku is running, so Focaryn knows when it can close wireless debugging. Focaryn does " +
             "not run commands through Shizuku.",
@@ -69,6 +72,11 @@ object AgreementText {
                     "apps on a schedule, block sites, and stop itself from being uninstalled, stopped or reset from inside the phone.",
                 "If you turn on Browser watch, Focaryn also reads the address bar of your browsers and sends them away " +
                     "from locked sites. While a site is locked it switches Browser watch back on if something turns it off.",
+                "If you turn on Sleep mode, Focaryn locks the phone at night. There is no skip button. You get a few short " +
+                    "tries, incoming calls and alarms are meant to keep working, and the emergency call button stays. During " +
+                    "the night USB and wireless debugging are blocked, and while Sleep is on you cannot change the date or " +
+                    "time or start safe mode. Phones differ: run the test first and never rely on the phone being usable " +
+                    "at night.",
             ),
         ),
         Section(

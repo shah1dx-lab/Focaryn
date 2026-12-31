@@ -50,4 +50,16 @@ object FIcons {
             }
             .build()
     }
+
+    /** A crescent moon. */
+    val Moon: ImageVector by lazy {
+        ImageVector.Builder("Moon", 24.dp, 24.dp, 24f, 24f)
+            .path(fill = SolidColor(Color.Black)) {
+                moveTo(14f, 3.5f)
+                arcTo(9f, 9f, 0f, true, false, 20.5f, 15f)
+                arcTo(7f, 7f, 0f, false, true, 14f, 3.5f)
+                close()
+            }
+            .build()
+    }
 }

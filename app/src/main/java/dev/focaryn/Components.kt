@@ -25,6 +25,7 @@ import dev.focaryn.engine.DebugEngine
 import dev.focaryn.engine.ScheduleEngine
 import dev.focaryn.engine.SiteSink
 import dev.focaryn.engine.Sites
+import dev.focaryn.sleep.SleepEngine
 
 class AdminReceiver : DeviceAdminReceiver() {
     override fun onEnabled(context: Context, intent: Intent) {
@@ -39,6 +40,10 @@ class AdminReceiver : DeviceAdminReceiver() {
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val why = intent.action ?: "boot"
+        if (why == SleepEngine.ACTION) {
+            // At sleep time or the end of a try: lock first, then the normal pass.
+            guard { SleepEngine.sync(context.applicationContext, "alarm") }
+        }
         tickAsync(context.applicationContext, why.substringAfterLast('.').lowercase())
     }
 }
@@ -110,6 +115,14 @@ class EnforceService : Service() {
         }
     }
 
+    // Sleep: put the lock back within seconds if anything dropped it.
+    private val sleepPoll = object : Runnable {
+        override fun run() {
+            guard { SleepEngine.poll(applicationContext) }
+            handler.postDelayed(this, if (SleepEngine.nightRunning(applicationContext)) 3_000L else 15_000L)
+        }
+    }
+
     override fun onCreate() {
         super.onCreate()
         val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
@@ -139,6 +152,7 @@ class EnforceService : Service() {
         }
         handler.post(loop)
         handler.post(poll)
+        handler.post(sleepPoll)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int = START_STICKY
@@ -146,6 +160,7 @@ class EnforceService : Service() {
     override fun onDestroy() {
         handler.removeCallbacks(loop)
         handler.removeCallbacks(poll)
+        handler.removeCallbacks(sleepPoll)
         guard { unregisterReceiver(pkgReceiver) }
         guard { contentResolver.unregisterContentObserver(adbObserver) }
         guard { contentResolver.unregisterContentObserver(watchObserver) }

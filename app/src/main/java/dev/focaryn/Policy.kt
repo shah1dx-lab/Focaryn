@@ -7,6 +7,7 @@ import android.content.Context
 import android.os.UserManager
 import dev.focaryn.data.AppSettings
 import dev.focaryn.data.DebugMode
+import dev.focaryn.sleep.SleepEngine
 
 /** Everything we ask Android (as Device Owner) to enforce. Re-applied on every tick while locked. */
 object Policy {
@@ -32,6 +33,11 @@ object Policy {
         UserManager.DISALLOW_CONFIG_CREDENTIALS,
     )
 
+    private val SLEEP_RESTRICTIONS = listOf(
+        UserManager.DISALLOW_SAFE_BOOT,
+        UserManager.DISALLOW_CONFIG_DATE_TIME,
+    )
+
     /** Switch the protections on. Factory reset is never blocked: it is the emergency exit. */
     fun apply(ctx: Context) {
         if (!isOwner(ctx)) return
@@ -48,10 +54,19 @@ object Policy {
 
         // Debugging: only "Always blocked" is a plain restriction. The Shizuku window switches
         // wireless debugging off by itself and never uses this restriction.
-        if (AppSettings.get(ctx).debugMode == DebugMode.ALWAYS) {
+        if (AppSettings.get(ctx).debugMode == DebugMode.ALWAYS || SleepEngine.nightRunning(ctx)) {
             guard { d.addUserRestriction(a, UserManager.DISALLOW_DEBUGGING_FEATURES) }
         } else {
             guard { d.clearUserRestriction(a, UserManager.DISALLOW_DEBUGGING_FEATURES) }
+        }
+
+        // Sleep mode: no safe mode, and no changing the clock to jump to morning.
+        if (SleepEngine.active(ctx)) {
+            guard { d.addUserRestriction(a, UserManager.DISALLOW_SAFE_BOOT) }
+            guard { d.addUserRestriction(a, UserManager.DISALLOW_CONFIG_DATE_TIME) }
+            guard { d.setAutoTimeEnabled(a, true) }
+        } else {
+            for (r in SLEEP_RESTRICTIONS) guard { d.clearUserRestriction(a, r) }
         }
 
         guard {
@@ -67,7 +82,7 @@ object Policy {
         if (!isOwner(ctx)) return
         val d = dpm(ctx)
         val a = admin(ctx)
-        for (r in RESTRICTIONS + UserManager.DISALLOW_DEBUGGING_FEATURES) {
+        for (r in RESTRICTIONS + SLEEP_RESTRICTIONS + UserManager.DISALLOW_DEBUGGING_FEATURES) {
             guard { d.clearUserRestriction(a, r) }
         }
         guard { d.setUserControlDisabledPackages(a, emptyList()) }

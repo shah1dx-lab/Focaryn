@@ -25,6 +25,7 @@ import dev.focaryn.lock.Fmt
 import dev.focaryn.lock.ItemData
 import dev.focaryn.lock.LockType
 import dev.focaryn.net.TrustedClock
+import dev.focaryn.sleep.SleepEngine
 import dev.focaryn.watch.Watch
 import dev.focaryn.watch.WatchService
 
@@ -63,8 +64,10 @@ object Guardian {
         // 1. Gate.
         if (!Policy.isOwner(c)) return
         Mirror.restoreIfNeeded(c)
+        // Sleep comes first: it must not wait for the network. It counts as a lock of its own.
+        guard { SleepEngine.sync(c, why) }
         val locked = Items.list(c).filter { it.status == ItemStatus.LOCKED }
-        if (locked.isEmpty()) {
+        if (locked.isEmpty() && !SleepEngine.active(c)) {
             idle(c)
             return
         }
@@ -84,7 +87,7 @@ object Guardian {
         }
         if (TrustedClock.dueForSync(c, needsClock)) TrustedClock.sync(c)
         Releaser.releaseDue(c)
-        if (Items.list(c).none { it.status == ItemStatus.LOCKED }) {
+        if (Items.list(c).none { it.status == ItemStatus.LOCKED } && !SleepEngine.active(c)) {
             idle(c)
             Mirror.write(c)
             return

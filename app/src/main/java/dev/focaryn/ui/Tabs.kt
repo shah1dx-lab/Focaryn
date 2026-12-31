@@ -83,18 +83,21 @@ enum class Tab(val label: String) {
     APPS("Apps"),
     SITES("Sites"),
     LOG("Log"),
+    WELLBEING("Wellbeing"),
 }
 
 private fun Tab.icon() = when (this) {
     Tab.APPS -> FIcons.Apps
     Tab.SITES -> FIcons.Sites
     Tab.LOG -> FIcons.Log
+    Tab.WELLBEING -> FIcons.Moon
 }
 
 private fun Tab.color(c: FocaryColors): Color = when (this) {
     Tab.APPS -> c.tabApps
     Tab.SITES -> c.tabSites
     Tab.LOG -> c.tabLog
+    Tab.WELLBEING -> c.schedule
 }
 
 /** The main screen: top bar with a gear, three tabs at the bottom. */
@@ -148,7 +151,7 @@ fun HomeScreen(state: AppState, onSettings: () -> Unit) {
             }
         },
         floatingActionButton = {
-            if (tab != Tab.LOG) {
+            if (tab == Tab.APPS || tab == Tab.SITES) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     HelpDot(if (tab == Tab.APPS) "apps.add" else "sites.add")
                     ExtendedFloatingActionButton(
@@ -170,6 +173,7 @@ fun HomeScreen(state: AppState, onSettings: () -> Unit) {
                 Tab.APPS -> ItemsTab(ItemKind.APP, state, onCoverage = {})
                 Tab.SITES -> ItemsTab(ItemKind.SITE, state, onCoverage = { coverage = true })
                 Tab.LOG -> LogTab(state)
+                Tab.WELLBEING -> WellbeingTab(state)
             }
         }
     }

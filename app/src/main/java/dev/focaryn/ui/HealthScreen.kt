@@ -112,7 +112,7 @@ fun HealthScreen(state: AppState, onBack: () -> Unit) {
                 Row3("Notifications", notifyOn, if (notifyOn) "Allowed" else "Blocked. The urgent notice would be hidden.", "health.notify")
                 Row3("Clock", clock.verified, if (clock.verified) "Verified by " + (clock.source?.label ?: "drand") else "Not verified yet", "time.status")
                 val ago = tickAgo
-                if (!state.anyLocked) {
+                if (!state.anyLocked && !dev.focaryn.sleep.SleepStore.enabled(LocalContext.current)) {
                     Row3("Engine", null, "Idle, nothing is locked", "health.tick")
                 } else if (ago == null) {
                     Row3("Engine", false, "No pass seen since the last reboot", "health.tick")
