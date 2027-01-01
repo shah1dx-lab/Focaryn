@@ -4,6 +4,6 @@ package dev.focaryn.ui
 object Links {
     const val SITE = "https://focaryn.shah1dx.workers.dev"
 
-    /** Put the Ko-fi page address between the quotes. The button stays hidden while this is empty. */
-    const val KOFI = ""
+    /** The Ko-fi button is hidden if this is ever left empty. */
+    const val KOFI = "https://ko-fi.com/shah1dx"
 }

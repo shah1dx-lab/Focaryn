@@ -26,6 +26,7 @@ AuthorName: shah1dx-lab
 WebSite: https://focaryn.shah1dx.workers.dev/
 SourceCode: https://github.com/shah1dx-lab/Focaryn
 IssueTracker: https://github.com/shah1dx-lab/Focaryn/issues
+Donate: https://ko-fi.com/shah1dx
 
 AutoName: Focaryn
 

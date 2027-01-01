@@ -302,7 +302,7 @@ Third-party parts keep their own licenses: see [THIRD_PARTY_NOTICES.md](THIRD_PA
 
 ## Support
 
-A star on GitHub is the support that matters most.
+A star on GitHub is the support that matters most. You can also [buy me a coffee on Ko-fi](https://ko-fi.com/shah1dx).
 
 ---
 
