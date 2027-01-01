@@ -35,3 +35,9 @@ are in the `node_modules` folder that `npm install` creates in CI, next to each 
 Focaryn is not affiliated with, or endorsed by, any of these services. It uses their public
 endpoints only as described in the agreement inside the app: the [drand](https://drand.love)
 network (time), F-Droid, Aptoide and Wikidata (name look-ups) and DuckDuckGo (site logos).
+
+## Logos on the About buttons
+
+The GitHub and Ko-fi logo files (`ic_github.xml`, `ic_kofi.xml`) come from Simple Icons
+(<https://github.com/simple-icons/simple-icons>, CC0-1.0). The logos are trademarks of GitHub and
+Ko-fi and are used only to link to the Focaryn pages there. They are not covered by the GPL.

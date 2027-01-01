@@ -308,14 +308,44 @@ private fun AboutCard() {
             guard { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-            SecondaryButton("GitHub", onClick = { open(AgreementText.REPO_URL) }, modifier = Modifier.weight(1f))
-            SecondaryButton("Website", onClick = { open(Links.SITE) }, modifier = Modifier.weight(1f))
+            SecondaryButton(
+                "GitHub", onClick = { open(AgreementText.REPO_URL) }, modifier = Modifier.weight(1f),
+                icon = { LinkLogo(R.drawable.ic_github) },
+            )
+            SecondaryButton(
+                "Website", onClick = { open(Links.SITE) }, modifier = Modifier.weight(1f),
+                icon = { FocarynLogo() },
+            )
         }
         if (Links.KOFI.isNotEmpty()) {
-            SecondaryButton("Buy me a coffee (Ko-fi)", onClick = { open(Links.KOFI) }, modifier = Modifier.fillMaxWidth())
+            SecondaryButton(
+                "Buy me a coffee", onClick = { open(Links.KOFI) }, modifier = Modifier.fillMaxWidth(),
+                icon = { LinkLogo(R.drawable.ic_kofi) },
+            )
         }
         Spacer(Modifier.height(8.dp))
         Text("Support me with a \u2B50 on GitHub. That matters most.", color = c.text, fontSize = 14.sp)
         Text("Free software under GPL-3.0.", color = c.muted, fontSize = 12.sp)
+    }
+}
+
+/** A one-colour logo in the text colour, so it shows on light and dark. */
+@Composable
+private fun LinkLogo(res: Int) {
+    Icon(painterResource(res), contentDescription = null, modifier = Modifier.size(18.dp), tint = Focary.colors.text)
+}
+
+/** The Focaryn mark on its own dark disc. */
+@Composable
+private fun FocarynLogo() {
+    Box(
+        modifier = Modifier.size(22.dp).clip(RoundedCornerShape(6.dp)).background(Color(0xFF0B181E)),
+        contentAlignment = Alignment.Center,
+    ) {
+        Image(
+            painter = painterResource(R.mipmap.ic_launcher_foreground),
+            contentDescription = null,
+            modifier = Modifier.requiredSize(40.dp),
+        )
     }
 }

@@ -1,5 +1,6 @@
 package dev.focaryn.ui
 
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -87,7 +88,13 @@ fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifi
 
 /** Outlined: a secondary action. */
 @Composable
-fun SecondaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
+fun SecondaryButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    icon: (@Composable () -> Unit)? = null,
+) {
     val c = Focary.colors
     OutlinedButton(
         onClick = onClick,
@@ -96,7 +103,13 @@ fun SecondaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modi
         shape = RoundedCornerShape(12.dp),
         border = BorderStroke(1.dp, c.outline),
         colors = ButtonDefaults.outlinedButtonColors(contentColor = c.text, disabledContentColor = c.muted),
-    ) { Text(text) }
+    ) {
+        if (icon != null) {
+            icon()
+            Spacer(Modifier.width(8.dp))
+        }
+        Text(text)
+    }
 }
 
 /** Crimson outline: an action that cannot be undone, such as Make permanent. */
