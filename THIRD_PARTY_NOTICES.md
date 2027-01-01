@@ -1,7 +1,7 @@
 # Third-party notices
 
-Focaryn uses the open-source components below. They keep their own licences, which are not
-changed by the [Focaryn Source-Available License](LICENSE). The name of each project links to
+Focaryn uses the open-source components below. They keep their own licences. Focaryn itself is
+under [GPL-3.0](LICENSE). The name of each project links to
 its repository, where its full licence text is kept.
 
 ## In the Android app
@@ -24,11 +24,11 @@ its repository, where its full licence text is kept.
 The libraries that tlock-js itself depends on are bundled into the same file. Their licences
 are in the `node_modules` folder that `npm install` creates in CI, next to each package.
 
-## Data used at build time
+## Data inside the app
 
 | Component | Used for | Licence |
 |---|---|---|
-| [Public Suffix List](https://publicsuffix.org/) | finding the registrable domain of a site | MPL-2.0. Downloaded unmodified at build time from <https://publicsuffix.org/list/public_suffix_list.dat> and stored as `psl.dat` in the app. The source of that file is the same URL. |
+| [Public Suffix List](https://publicsuffix.org/) | finding the registrable domain of a site | MPL-2.0. Copied unchanged to `app/src/main/assets/psl.dat` from <https://github.com/publicsuffix/list> (commit fb7b2f6). That file is its own source. |
 
 ## Networks the app talks to
 

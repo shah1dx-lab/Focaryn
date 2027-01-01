@@ -1,0 +1,18 @@
+Focaryn: the will to confront what intimidates you.
+
+Focaryn locks the apps and websites you pick, with locks you cannot undo from inside the phone. It uses Android's Device Owner mode, which you give it once with an adb command.
+
+<b>Features</b>
+
+* Block apps and websites, in every browser that shows its address bar
+* Permanent, time, password and schedule locks
+* Sleep mode: locks the phone at night, keeps calls, emergency calls and your alarm apps
+* Time locks use the drand network clock, not the phone clock
+* No root, no VPN, no account, no ads, no analytics
+
+<b>Read before you install</b>
+
+* Device Owner needs a phone with no accounts at the time of setup.
+* Removing Focaryn later needs a factory reset. Permanent locks can only be undone that way.
+* Browser watch is an accessibility service that you switch on yourself. It reads the browser address bar on the phone only.
+* To find names and logos, Focaryn contacts F-Droid, Aptoide, Wikidata, Google Play and DuckDuckGo. The user agreement in the app lists every network call.

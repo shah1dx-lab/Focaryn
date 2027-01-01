@@ -95,14 +95,6 @@ jobs:
           npm run build || { echo "::warning::TLOCK BUNDLE FAILED - the in-app password lock will be off"; rm -f ../app/src/main/assets/tlock.js; exit 1; }
           ls -la ../app/src/main/assets/tlock.js
 
-      # The public suffix list lets Focaryn find the registrable domain of a site. If the download
-      # fails the build still works and the app uses its small built-in rules.
-      - name: Fetch the public suffix list
-        continue-on-error: true
-        run: |
-          mkdir -p app/src/main/assets
-          curl -fsSL --retry 3 https://publicsuffix.org/list/public_suffix_list.dat -o app/src/main/assets/psl.dat || rm -f app/src/main/assets/psl.dat
-
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.7"
@@ -170,7 +162,7 @@ jobs:
           cat > out/notes.md <<EOF
           ## Focaryn $VER
 
-          App and site blocker for Android. Control Your Digital Space.
+          App and site blocker for Android. The will to confront what intimidates you.
 
           **Download:** \`Focaryn-$VER.apk\` (below). Setup steps are in the [README](https://github.com/$GITHUB_REPOSITORY#install).
 
@@ -184,7 +176,7 @@ jobs:
           sha256sum -c SHA256SUMS.txt
           \`\`\`
 
-          Read the user agreement inside the app before you lock anything. Focaryn is source-available under the [Focaryn Source-Available License](https://github.com/$GITHUB_REPOSITORY/blob/main/LICENSE): you can read and check the code, but not copy, change or redistribute it.
+          Read the user agreement inside the app before you lock anything. Focaryn is free software under [GPL-3.0](https://github.com/$GITHUB_REPOSITORY/blob/main/LICENSE).
 
           <!-- versionCode: $CODE -->
           EOF

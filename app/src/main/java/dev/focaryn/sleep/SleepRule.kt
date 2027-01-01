@@ -137,3 +137,25 @@ object SleepRules {
         return list.filter { it > nowMs }.minOrNull()
     }
 }
+
+/** Which apps are offered in the "Alarm apps" list. Android has no "this is an alarm clock" label. */
+object AlarmPick {
+    private val NAME = Regex("alarm|clock|awake|wake|sleep")
+
+    fun offer(
+        name: String,
+        alarmIntent: Boolean,
+        nextAlarm: Boolean,
+        exactAlarm: Boolean,
+        fullScreen: Boolean,
+        browser: Boolean,
+        /** Android calls it a video, music, game or social app. */
+        media: Boolean,
+    ): Boolean = when {
+        browser -> false
+        alarmIntent || nextAlarm -> true
+        media -> false
+        exactAlarm && fullScreen -> true
+        else -> (exactAlarm || fullScreen) && NAME.containsMatchIn(name.lowercase())
+    }
+}

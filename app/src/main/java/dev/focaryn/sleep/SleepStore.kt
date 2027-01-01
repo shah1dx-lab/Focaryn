@@ -37,6 +37,26 @@ object SleepStore {
             .commit()
     }
 
+    /** Keeps the choices on the screen before Sleep is on. Never touches the on/off switch. */
+    fun saveDraft(c: Context, r: SleepRule) {
+        if (enabled(c)) return
+        prefs(c).edit()
+            .putString("zone", r.zone)
+            .putInt("nights", r.nights)
+            .putInt("start", r.startMin)
+            .putInt("end", r.endMin)
+            .putInt("tries", r.tries)
+            .putInt("change_day", r.changeDay)
+            .apply()
+    }
+
+    /** The ticked alarm apps, or null when nothing was ever ticked. */
+    fun alarmApps(c: Context): Set<String>? = prefs(c).getStringSet("alarm_apps", null)?.let { HashSet(it) }
+
+    fun setAlarmApps(c: Context, apps: Set<String>) {
+        prefs(c).edit().putStringSet("alarm_apps", HashSet(apps)).commit()
+    }
+
     fun setOff(c: Context) {
         prefs(c).edit().putBoolean("enabled", false).commit()
     }

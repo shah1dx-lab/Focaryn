@@ -75,14 +75,14 @@ object Help {
         "sleep.nights" to ("Nights" to "The evenings a night starts. A night that starts on Monday can end on Tuesday morning."),
         "sleep.tries" to ("Tries" to "A try gives you the normal phone for 5 minutes, for an urgent call, payment or reply. They come back the next night."),
         "sleep.changeday" to ("Change day" to "The one weekday when you may change or turn off Sleep. Never from the first warning until wake time."),
-        "sleep.alarms" to ("Alarm apps" to "These apps may open on the lock screen. Check that your alarm app is here."),
+        "sleep.alarms" to ("Alarm apps" to "Ticked apps may open on the lock screen. The phone's own clock is always allowed. You can change the ticks only when you can change Sleep."),
         "sleep.test" to ("Test" to "The real lock screen for 10 minutes, with an End button. It starts after 15 seconds, so go to your home screen. Try a call and an alarm while it runs."),
         "sleep.on" to ("Turn on" to "Needs one finished test first. After this you can change it only on the change day."),
         "sleep.save" to ("Save changes" to "Saves the new times and tries. Only possible on the change day."),
         "sleep.off" to ("Turn off" to "Ends Sleep mode. Only possible on the change day."),
         "set.style" to ("Style" to "Material is the usual look. Glass shows see-through cards with soft edges. Both work with Light, Dark and AMOLED."),
         "debug.shizuku" to ("I use Shizuku" to "Turn on to see the debugging options. If you do not use Shizuku you do not need them."),
-        "about" to ("About" to "The app name, version and build type."),
+        "about" to ("About" to "What Focaryn is, its version and where to find it."),
         "giveup" to ("Give up device owner" to "Removes the device owner role. Only possible when nothing is locked."),
     )
 

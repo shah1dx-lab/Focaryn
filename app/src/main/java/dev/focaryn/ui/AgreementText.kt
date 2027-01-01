@@ -5,7 +5,7 @@ package dev.focaryn.ui
  * Plain words, not legal advice. Raise [VERSION] when the text changes: the screen is then shown again.
  */
 object AgreementText {
-    const val VERSION = 4
+    const val VERSION = 5
     const val COUNTDOWN_SEC = 60
     const val REPO_URL = "https://github.com/shah1dx-lab/Focaryn"
 
@@ -74,7 +74,9 @@ object AgreementText {
                 "If you turn on Browser watch, Focaryn also reads the address bar of your browsers and sends them away " +
                     "from locked sites. While a site is locked it switches Browser watch back on if something turns it off.",
                 "If you turn on Sleep mode, Focaryn locks the phone at night. There is no skip button. You get a few short " +
-                    "tries, incoming calls and alarms are meant to keep working, and the emergency call button stays. During " +
+                    "tries, incoming calls and alarms are meant to keep working, and the emergency call button stays. Only the " +
+                    "phone's clock and the alarm apps you tick can ring through. When it locks, it pauses music and video; " +
+                    "if something keeps playing, it pauses your other apps until the phone opens. During " +
                     "the night USB and wireless debugging are blocked, and while Sleep is on you cannot change the date or " +
                     "time or start safe mode. Phones differ: run the test first and never rely on the phone being usable " +
                     "at night.",
@@ -141,12 +143,12 @@ object AgreementText {
             ),
         ),
         Section(
-            "6. Source-available, not open source",
+            "6. Open source",
             listOf(
-                "The code of Focaryn is public so that you can read it and check every claim in this text: $REPO_URL",
-                "It is not open source. The Focaryn Source-Available License lets you read the code, install the official " +
-                    "release on your own devices and build it once to verify it. It does not let you copy, change, re-publish " +
-                    "or sell the code or the app. The full text is the LICENSE file in the repository.",
+                "The code of Focaryn is public, so you can read it and check every claim in this text: $REPO_URL",
+                "Focaryn is free software under the GNU General Public License, version 3 (GPL-3.0). You may use, study, " +
+                    "share and change it. If you give a changed copy to others, it must stay under the GPL, with its code " +
+                    "and the credit. The full text is the LICENSE file in the repository.",
             ),
         ),
         Section(

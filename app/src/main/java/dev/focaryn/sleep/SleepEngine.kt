@@ -13,7 +13,6 @@ import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.os.SystemClock
 import android.os.UserManager
-import android.provider.AlarmClock
 import android.telecom.TelecomManager
 import dev.focaryn.BootReceiver
 import dev.focaryn.Policy
@@ -71,7 +70,12 @@ object SleepEngine {
         if (!Policy.isOwner(c)) return
         val now = System.currentTimeMillis()
         val cur = current(c, now)
-        if (cur.locked) lock(c, cur, why) else unlock(c, why)
+        if (cur.locked) {
+            lock(c, cur, why)
+        } else {
+            Quiet.thaw(c)
+            unlock(c, why)
+        }
         notices(c, cur, now)
         debugging(c, cur.id != 0L)
         arm(c, now)
@@ -105,6 +109,24 @@ object SleepEngine {
         SleepStore.setOff(c)
         EventLog.add(c, Cat.LOCKS, "Sleep mode is off")
         dev.focaryn.Guardian.tick(c, "sleep off")
+    }
+
+    /** Like [editable], plus one first choice for a Sleep mode that was on before the list existed. */
+    fun alarmsEditable(c: Context): Boolean {
+        if (editable(c)) return true
+        if (SleepStore.alarmApps(c) != null) return false
+        val saved = SleepStore.rule(c) ?: return true
+        return SleepRules.phase(saved, System.currentTimeMillis()) == Phase.WAITING
+    }
+
+    /** A first choice outside the change day can only keep or remove apps that are allowed now. */
+    fun saveAlarmApps(c: Context, apps: Set<String>) {
+        if (!alarmsEditable(c)) return
+        val next = if (editable(c)) apps else apps.intersect(SleepAlarms.ticked(c))
+        if (next == SleepStore.alarmApps(c)) return
+        SleepStore.setAlarmApps(c, next)
+        if (SleepStore.enabled(c)) EventLog.add(c, Cat.LOCKS, "Sleep: alarm apps saved")
+        sync(c, "alarm apps")
     }
 
     /** Locks in 15 seconds through the same alarm as a real night, so a start from the background is tested too. */
@@ -185,8 +207,25 @@ object SleepEngine {
         (c.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager).lockTaskModeState ==
             ActivityManager.LOCK_TASK_MODE_LOCKED
 
+    private fun userUnlocked(c: Context): Boolean = try {
+        (c.getSystemService(Context.USER_SERVICE) as UserManager).isUserUnlocked
+    } catch (_: Throwable) {
+        true
+    }
+
+    /** One start of the lock screen per process before the first PIN, so the PIN pad is not covered again. */
+    @Volatile private var shownBeforePin = false
+
+    /** Puts the allowed apps in place again, after a restart or a change of the list. */
+    fun refreshAllowed(c: Context) {
+        if (!SleepStore.applied(c) || !current(c).locked) return
+        guard { Policy.dpm(c).setLockTaskPackages(Policy.admin(c), allowedPackages(c).toTypedArray()) }
+    }
+
     private fun lock(c: Context, cur: Now, why: String) {
         if (SleepStore.applied(c) && inLockTask(c)) return
+        val unlocked = userUnlocked(c)
+        if (!unlocked && shownBeforePin) return
         val d = Policy.dpm(c)
         val a = Policy.admin(c)
         val first = !SleepStore.applied(c)
@@ -215,13 +254,13 @@ object SleepEngine {
             d.addPersistentPreferredActivity(a, home, screen(c))
         }
         guard {
-            val options = ActivityOptions.makeBasic().setLockTaskEnabled(true)
-            c.startActivity(
-                Intent(c, SleepActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                options.toBundle(),
-            )
+            // Before the first PIN after a restart the screen is only shown. Lock mode follows the PIN.
+            val options = if (unlocked) ActivityOptions.makeBasic().setLockTaskEnabled(true).toBundle() else null
+            c.startActivity(Intent(c, SleepActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), options)
+            if (!unlocked) shownBeforePin = true
         }
         if (first) {
+            Quiet.stopIfPlaying(c)
             EventLog.add(c, Cat.LOCKS, (if (cur.test) "Sleep test" else "Sleep") + ": locking the phone (by: $why)")
         }
     }
@@ -264,30 +303,8 @@ object SleepEngine {
         return null
     }
 
-    fun alarmPackages(c: Context): Set<String> {
-        val out = LinkedHashSet<String>()
-        for (action in listOf(AlarmClock.ACTION_SHOW_ALARMS, AlarmClock.ACTION_SET_ALARM)) {
-            guard {
-                c.packageManager.queryIntentActivities(Intent(action), 0).forEach { out.add(it.activityInfo.packageName) }
-            }
-        }
-        guard {
-            val am = c.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-            am.nextAlarmClock?.showIntent?.creatorPackage?.let { out.add(it) }
-        }
-        out.remove("com.android.settings")
-        out.remove(c.packageName)
-        return out
-    }
-
-    private fun installed(c: Context, pkg: String): Boolean = try {
-        c.packageManager.getPackageInfo(pkg, 0)
-        true
-    } catch (_: Throwable) {
-        false
-    }
-
-    private fun allowedPackages(c: Context): Set<String> {
+    /** What lock mode lets through: Focaryn, calls, the emergency dialer and the alarm apps. */
+    fun allowedPackages(c: Context): Set<String> {
         val out = LinkedHashSet<String>()
         out.add(c.packageName)
         guard {
@@ -296,10 +313,10 @@ object SleepEngine {
             t.systemDialerPackage?.let { out.add(it) }
         }
         listOf("com.android.phone", "com.android.server.telecom", "com.android.incallui", "com.samsung.android.incallui")
-            .filter { installed(c, it) }
+            .filter { SleepAlarms.installed(c, it) }
             .forEach { out.add(it) }
         emergencyIntent(c)?.component?.packageName?.let { out.add(it) }
-        out.addAll(alarmPackages(c))
+        out.addAll(SleepAlarms.allowed(c))
         return out
     }
 
@@ -323,6 +340,8 @@ object SleepEngine {
     /** The quick check from the background service: only acts when the phone does not match the clock. */
     fun poll(c: Context) {
         val cur = current(c)
+        // A headset button or a player that restarts itself is stopped again.
+        if (cur.locked) Quiet.stopIfPlaying(c)
         val matches = if (cur.locked) SleepStore.applied(c) && inLockTask(c) else !SleepStore.applied(c)
         if (!matches) sync(c, "check")
     }

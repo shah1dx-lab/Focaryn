@@ -1,5 +1,6 @@
 package dev.focaryn
 
+import dev.focaryn.sleep.AlarmPick
 import dev.focaryn.sleep.NightState
 import dev.focaryn.sleep.Phase
 import dev.focaryn.sleep.SleepRule
@@ -98,5 +99,19 @@ class SleepRulePureTest {
     fun nextMoments() {
         assertEquals(at(4, 22, 30), SleepRules.nextMoment(rule, NightState(), at(4, 12, 0)))
         assertEquals(at(5, 6, 0), SleepRules.nextMoment(rule, NightState(), at(4, 23, 30)))
+    }
+
+    @Test
+    fun alarmListOffersClocksNotBrowsersOrVideoApps() {
+        fun offer(name: String, intent: Boolean = false, exact: Boolean = false, full: Boolean = false,
+            browser: Boolean = false, media: Boolean = false) =
+            AlarmPick.offer(name, intent, false, exact, full, browser, media)
+        assertTrue(offer("com.superalarm Super alarm", exact = true))
+        assertTrue(offer("com.alarmy x", exact = true, full = true))
+        assertTrue(offer("any.app", intent = true))
+        assertFalse(offer("com.brave.browser", intent = true, browser = true))
+        assertFalse(offer("com.video.player", exact = true, full = true, media = true))
+        assertFalse(offer("com.calendar", exact = true))
+        assertFalse(offer("com.sleepsounds"))
     }
 }

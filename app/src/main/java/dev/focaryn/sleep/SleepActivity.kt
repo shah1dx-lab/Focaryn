@@ -1,10 +1,12 @@
 package dev.focaryn.sleep
 
+import android.app.KeyguardManager
 import android.app.admin.DevicePolicyManager
 import android.content.Context
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.UserManager
 import android.telecom.TelecomManager
 import android.telephony.TelephonyManager
 import androidx.activity.ComponentActivity
@@ -51,6 +53,8 @@ private data class View(
     val testLeftSec: Long = 0L,
     val ringing: Boolean = false,
     val inCall: Boolean = false,
+    /** True after a restart, until the PIN is typed once. */
+    val needsPin: Boolean = false,
 )
 
 /**
@@ -91,6 +95,7 @@ class SleepActivity : ComponentActivity() {
                     onDecline = { decline() },
                     onBackToCall = { showCall() },
                     onEndTest = { Thread { SleepEngine.endTest(applicationContext) }.start() },
+                    onPin = { askPin() },
                 )
             }
         }
@@ -116,8 +121,21 @@ class SleepActivity : ComponentActivity() {
         super.onDestroy()
     }
 
+    private fun userUnlocked(): Boolean = try {
+        (getSystemService(Context.USER_SERVICE) as UserManager).isUserUnlocked
+    } catch (_: Throwable) {
+        true
+    }
+
+    /** This screen covers Android's lock screen, so it must be able to bring up the PIN pad. */
+    private fun askPin() {
+        guard { (getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager).requestDismissKeyguard(this, null) }
+    }
+
     /** After a restart Android opens us as the home screen, not yet in lock task mode. */
     private fun enterLock() {
+        // Lock mode waits for the first PIN, so it can never get in the way of typing it.
+        if (!userUnlocked()) return
         guard {
             val d = getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager
             if (SleepEngine.current(applicationContext).locked && d.isLockTaskPermitted(packageName) &&
@@ -172,6 +190,7 @@ class SleepActivity : ComponentActivity() {
             testLeftSec = if (cur.test) (cur.end - now) / 1000L else 0L,
             ringing = ringing,
             inCall = inCall && !ringing,
+            needsPin = !userUnlocked(),
         )
     }
 
@@ -218,6 +237,7 @@ private fun LockScreen(
     onDecline: () -> Unit,
     onBackToCall: () -> Unit,
     onEndTest: () -> Unit,
+    onPin: () -> Unit,
 ) {
     val c = Focary.colors
     Column(
@@ -246,6 +266,7 @@ private fun LockScreen(
             SecondaryButton("End call", onClick = onDecline, modifier = wide)
         }
         Spacer(Modifier.height(16.dp))
+        if (v.needsPin) PrimaryButton("Enter PIN", onClick = onPin, modifier = wide)
         if (v.canExtra) PrimaryButton("5 more minutes", onClick = onExtra, modifier = wide)
         SecondaryButton(
             if (v.triesLeft > 0) "Use a try (${v.triesLeft} left)" else "No tries left",

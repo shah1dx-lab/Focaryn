@@ -17,7 +17,7 @@ class AgreementPureTest {
     @Test
     fun keyWordsArePresent() {
         val t = AgreementText.fullText().lowercase()
-        for (w in listOf("factory reset", "permanent", "source-available", "not open source", "liable", "device owner", "no warranty", "18")) {
+        for (w in listOf("factory reset", "permanent", "open source", "gpl-3.0", "liable", "device owner", "no warranty", "18")) {
             assertTrue("missing: $w", t.contains(w))
         }
         assertTrue(t.contains(AgreementText.REPO_URL.lowercase()))

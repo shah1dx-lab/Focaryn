@@ -1,6 +1,9 @@
 package dev.focaryn.ui
 
+import android.content.Intent
+import android.net.Uri
 import dev.focaryn.data.UiStyle
+import dev.focaryn.guard
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -42,6 +45,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -221,7 +225,7 @@ private fun AgreementRow(onAgreement: () -> Unit) {
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text("User agreement", color = c.text, fontWeight = FontWeight.SemiBold)
-                Text("What you accepted, permissions, data, licence", color = c.muted, fontSize = 13.sp)
+                Text("What you accepted, permissions, data, license", color = c.muted, fontSize = 13.sp)
             }
         }
     }
@@ -287,9 +291,31 @@ private fun AboutCard() {
             Spacer(Modifier.width(16.dp))
             Column {
                 Text("Focaryn", color = c.text, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                Text("Control Your Digital Space", color = c.muted, fontSize = 13.sp)
                 Text("Version " + BuildConfig.VERSION_NAME, color = c.muted, fontSize = 13.sp)
             }
         }
+        Spacer(Modifier.height(12.dp))
+        Text("Focaryn: the will to confront what intimidates you.", color = c.text, fontWeight = FontWeight.SemiBold)
+        Spacer(Modifier.height(8.dp))
+        Text(
+            "\"If you are forced to work all day, others still call it discipline.\"",
+            color = c.muted, fontSize = 14.sp, fontStyle = FontStyle.Italic,
+        )
+        Spacer(Modifier.height(12.dp))
+        val ctx = LocalContext.current
+        fun open(url: String) {
+            // No browser, or a blocked one: nothing happens.
+            guard { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+            SecondaryButton("GitHub", onClick = { open(AgreementText.REPO_URL) }, modifier = Modifier.weight(1f))
+            SecondaryButton("Website", onClick = { open(Links.SITE) }, modifier = Modifier.weight(1f))
+        }
+        if (Links.KOFI.isNotEmpty()) {
+            SecondaryButton("Buy me a coffee (Ko-fi)", onClick = { open(Links.KOFI) }, modifier = Modifier.fillMaxWidth())
+        }
+        Spacer(Modifier.height(8.dp))
+        Text("Support me with a \u2B50 on GitHub. That matters most.", color = c.text, fontSize = 14.sp)
+        Text("Free software under GPL-3.0.", color = c.muted, fontSize = 12.sp)
     }
 }

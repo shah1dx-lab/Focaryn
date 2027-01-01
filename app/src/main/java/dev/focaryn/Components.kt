@@ -60,6 +60,11 @@ class BootReceiver : BroadcastReceiver() {
         if (why == SleepEngine.ACTION) {
             // At sleep time or the end of a try: lock first, then the normal pass.
             guard { SleepEngine.sync(context.applicationContext, "alarm") }
+        } else if (why == Intent.ACTION_LOCKED_BOOT_COMPLETED) {
+            // Restarted at night: show the lock screen at once, before the first PIN.
+            guard { SleepEngine.sync(context.applicationContext, "restart") }
+        } else if (why == Intent.ACTION_BOOT_COMPLETED) {
+            guard { SleepEngine.refreshAllowed(context.applicationContext) }
         }
         tickAsync(context.applicationContext, why.substringAfterLast('.').lowercase())
     }

@@ -5,7 +5,6 @@ local.properties
 *.keystore
 .idea/
 # generated in CI (see .github/workflows/build.yml)
-app/src/main/assets/psl.dat
 app/src/main/assets/tlock.js
 tlock-bundle/node_modules/
 out/

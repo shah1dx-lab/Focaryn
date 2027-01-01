@@ -1,0 +1,6 @@
+* Now free software under GPL-3.0
+* Sleep times are kept as soon as you choose them
+* You tick which apps are your alarm apps
+* Music and video stop when the phone locks
+* Lock screen also shows after a restart, before the PIN
+* New About section

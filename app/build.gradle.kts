@@ -6,7 +6,7 @@ plugins {
 
 // Signing: if the build environment provides a keystore, the release build uses it
 // (the SAME key must sign every future release, or the app cannot be updated in place).
-// Otherwise a throwaway debug key is used.
+// Otherwise the release APK is left unsigned (F-Droid signs or compares it itself).
 // The alias and the secret names stay "selflock" on purpose: a key you already saved keeps working.
 val keystorePath: String? = System.getenv("KEYSTORE_FILE")
 val haveKeystore: Boolean = keystorePath != null && File(keystorePath).exists()
@@ -20,8 +20,8 @@ android {
         minSdk = 30
         targetSdk = 34
         // versionCode must grow with every release that should update an installed copy.
-        versionCode = 9
-        versionName = "3.1.0"
+        versionCode = 10
+        versionName = "3.2.0-alpha1"
     }
 
     signingConfigs {
@@ -41,9 +41,14 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = if (haveKeystore) signingConfigs.getByName("selflock")
-                            else signingConfigs.getByName("debug")
+            signingConfig = if (haveKeystore) signingConfigs.getByName("selflock") else null
         }
+    }
+
+    // No encrypted list of libraries inside the APK: nobody but Google can read it, and F-Droid rejects it.
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
     }
 
     buildFeatures {

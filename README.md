@@ -15,7 +15,7 @@
   <img alt="Android 11 or newer" src="https://img.shields.io/badge/Android-11%2B-3ddc84">
   <img alt="Kotlin and Jetpack Compose" src="https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7f52ff">
   <img alt="No root, no VPN" src="https://img.shields.io/badge/no%20root-no%20VPN-1f2a24">
-  <a href="LICENSE"><img alt="Source-available license" src="https://img.shields.io/badge/license-source--available-f0a030"></a>
+  <a href="LICENSE"><img alt="GPL-3.0 license" src="https://img.shields.io/badge/license-GPL--3.0-f0a030"></a>
   <a href="https://focaryn.shah1dx.workers.dev/"><img alt="Website" src="https://img.shields.io/badge/website-focaryn-3df2a0"></a>
 </p>
 
@@ -33,6 +33,8 @@
 ---
 
 ## Why Focaryn
+
+*The will to confront what intimidates you.*
 
 Most blockers are a promise to yourself that you can break in ten seconds: open Settings, turn off
 the accessibility service, uninstall the app. Focaryn is built on a different idea. You decide
@@ -60,7 +62,8 @@ cleared or uninstalled. The only way out of a lock is the way you set up when yo
 | **Protects itself** | Can't be uninstalled, force-stopped from Settings or have its data cleared from Settings. Re-checks itself every minute and after every reboot. |
 | **Stays out of your way** | No built-in list. Nothing is blocked until you add it. A short "the phone needs it" list (Settings, phone, launcher, keyboard…) can never be locked. |
 | **See everything** | Log tab with everything that happened, Health screen with a green or red row for every permission, and a help dot (?) on every action. |
-| **Themes** | Light and Dark, with an AMOLED black switch. |
+| **Sleep mode** | Locks the phone at night with no skip button. A few short tries, calls, emergency calls and the alarm apps you tick stay. |
+| **Themes** | Light and Dark, with an AMOLED black switch, in a Material or Glass look. |
 | **Private** | Nothing about you or your apps is collected. The exact list of network calls is [below](#privacy). |
 
 **Typical things people lock:** social media, short-video apps, games, streaming, shopping,
@@ -273,15 +276,13 @@ It publishes a new value on a fixed schedule, and that value is also the key tha
 message. Nobody can open the message early, and nobody holds a master key.
 
 **Is Focaryn open source?**
-The code is public so you can read it and check every claim, but the license is *source-available*:
-you may read it and use the official app, not copy, change or redistribute it. See
-[License](#license).
+Yes. It is free software under GPL-3.0. See [License](#license).
 
 ## Build from source
 
 Releases are built by the workflow in `.github/workflows/build.yml` (Java 17, Android SDK 34, Gradle
-8.7, Kotlin 2.0.21). The license lets you build once on your own computer to check that you get the
-same app as the release. It does not let you publish that build.
+8.7, Kotlin 2.0.21). First build the password-lock bundle (`npm install && npm run build` in
+`tlock-bundle/`), then run `gradle :app:assembleRelease`. Without a signing key the APK is unsigned.
 
 The release APK is signed with a key stored as the repository secrets `KEYSTORE_B64` and
 `KEYSTORE_PASSWORD`. See [docs/MAINTAINING.md](docs/MAINTAINING.md).
@@ -294,15 +295,14 @@ you publish details. Good-faith research on your own devices is welcome.
 
 ## License
 
-Focaryn is released under the **[Focaryn Source-Available License](LICENSE)**. In short:
+Focaryn is free software under the **[GNU General Public License v3.0](LICENSE)**. You may use,
+study, share and change it. If you give a changed version to others, publish its code under the same
+license and keep the credit. The name and icon are not part of that: see [NOTICE](NOTICE).
+Third-party parts keep their own licenses: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-- You **can** read all the code, check how it works, install and use the official release, build it
-  once to verify it, and quote short excerpts in a review or bug report.
-- You **cannot** copy it, change it, build on it, re-publish it or its APKs, sell it, use it to train
-  AI models, or use the name and icon for something else.
+## Support
 
-This is a plain-language summary, not the license itself, and not legal advice. Third-party
-components keep their own licenses: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+A star on GitHub is the support that matters most.
 
 ---
 

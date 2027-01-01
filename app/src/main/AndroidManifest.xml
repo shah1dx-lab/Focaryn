@@ -48,6 +48,8 @@
         <activity
             android:name=".sleep.SleepActivity"
             android:enabled="false"
+            android:directBootAware="true"
+            android:showWhenLocked="true"
             android:exported="true"
             android:excludeFromRecents="true"
             android:launchMode="singleTask"

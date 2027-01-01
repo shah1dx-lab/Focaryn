@@ -8,6 +8,14 @@ class SuspendPlanPureTest {
     private fun s(vararg x: String) = x.toSet()
 
     @Test
+    fun sleepKeepsItsAppsPausedAndOpensOnlyWhatNobodyWants() {
+        val on = SuspendPlan.decide(emptySet(), s("a1"), emptySet(), s("a1"), s("yt", "a1")) { false }
+        assertEquals(s("a1", "yt"), on.target)
+        val off = SuspendPlan.decide(emptySet(), s("a1"), emptySet(), s("a1", "yt")) { true }
+        assertEquals(s("yt"), off.toOpen)
+    }
+
+    @Test
     fun pausesWhatIsWantedAndNotYetPaused() {
         val p = SuspendPlan.decide(s("b1"), s("a1", "a2"), emptySet(), emptySet()) { it == "a2" }
         assertEquals(s("b1", "a1", "a2"), p.target)

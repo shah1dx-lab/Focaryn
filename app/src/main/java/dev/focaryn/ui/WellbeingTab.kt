@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -22,6 +23,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -32,6 +34,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.focaryn.lock.ScheduleRule
+import dev.focaryn.sleep.SleepAlarms
 import dev.focaryn.sleep.SleepEngine
 import dev.focaryn.sleep.SleepRule
 import dev.focaryn.sleep.SleepRules
@@ -42,6 +45,9 @@ import java.time.ZoneId
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+private class AlarmRow(val pkg: String, val name: String, val clock: Boolean)
 
 private val DAYS = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
 
@@ -93,15 +99,21 @@ fun WellbeingTab(state: AppState) {
     val running = remember(reload, state.tick) { SleepEngine.current(ctx) }
     val testPending = remember(reload, state.tick) { SleepStore.testUntil(ctx) > System.currentTimeMillis() }
     val editable = remember(reload, state.tick) { SleepEngine.editable(ctx) }
-    val alarms = remember(state.tick) {
-        SleepEngine.alarmPackages(ctx).map { pkg ->
-            try {
-                ctx.packageManager.getApplicationLabel(ctx.packageManager.getApplicationInfo(pkg, 0)).toString()
-            } catch (_: Throwable) {
-                pkg
-            }
-        }.sorted()
+    // The list of installed apps is read off the main thread.
+    val alarms by produceState<List<AlarmRow>?>(null, state.tick) {
+        value = withContext(Dispatchers.IO) {
+            val clocks = SleepAlarms.systemClocks(ctx)
+            SleepAlarms.offered(ctx)
+                .map { AlarmRow(it, SleepAlarms.label(ctx, it), it in clocks) }
+                .sortedWith(compareByDescending<AlarmRow> { it.clock }.thenBy { it.name.lowercase() })
+        }
     }
+    val alarmsEditable = remember(reload, state.tick) { SleepEngine.alarmsEditable(ctx) }
+    val storedApps = remember(reload, state.tick) { SleepStore.alarmApps(ctx) }
+    val tickedNow = remember(reload, state.tick) { SleepAlarms.ticked(ctx) }
+    val nextAlarm = remember(reload, state.tick) { SleepAlarms.nextAlarmApp(ctx) }
+    // Ticks made while Sleep is on, not saved yet.
+    var pickedApps by remember { mutableStateOf<Set<String>?>(null) }
     val emergencyOk = remember(state.tick) { SleepEngine.emergencyIntent(ctx) != null }
 
     var nights by rememberSaveable { mutableIntStateOf(saved?.nights ?: ScheduleRule.ALL_DAYS) }
@@ -113,6 +125,9 @@ fun WellbeingTab(state: AppState) {
 
     val draft = SleepRule(ZoneId.systemDefault().id, nights, startMin, endMin, tries, changeDay)
     val problem = SleepRules.problem(draft)
+    val ticked = pickedApps ?: tickedNow
+    // Before Sleep is on, every choice is kept as soon as it is made.
+    LaunchedEffect(draft, enabled) { SleepStore.saveDraft(ctx, draft) }
 
     fun act(work: () -> Unit) {
         scope.launch(Dispatchers.IO) {
@@ -182,10 +197,54 @@ fun WellbeingTab(state: AppState) {
 
         FCard(modifier = Modifier.fillMaxWidth()) {
             Head("Alarm apps", "sleep.alarms")
-            Text(
-                if (alarms.isEmpty()) "No alarm app found. Do not rely on an alarm." else alarms.joinToString(", "),
-                color = c.muted, fontSize = 13.sp,
-            )
+            val rows = alarms
+            if (rows == null) {
+                Text("Looking for alarm apps...", color = c.muted, fontSize = 13.sp)
+            } else {
+                Text("Tick the apps you use as alarms.", color = c.muted, fontSize = 13.sp)
+                for (row in rows) {
+                    val on = row.clock || row.pkg in ticked
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                        Checkbox(
+                            checked = on,
+                            enabled = !row.clock && alarmsEditable,
+                            onCheckedChange = { add ->
+                                val next = if (add) ticked + row.pkg else ticked - row.pkg
+                                if (enabled) {
+                                    pickedApps = next
+                                } else {
+                                    act { SleepEngine.saveAlarmApps(ctx, next) }
+                                }
+                            },
+                        )
+                        Text(row.name + if (row.clock) " (always allowed)" else "", color = c.text, fontSize = 14.sp)
+                    }
+                }
+                if (rows.none { it.clock || it.pkg in ticked }) {
+                    Text("No alarm app is ticked. Do not rely on an alarm.", color = c.permanent, fontSize = 13.sp)
+                }
+                val next = nextAlarm
+                if (next != null && rows.none { it.pkg == next && (it.clock || next in ticked) }) {
+                    Text(
+                        "Your next alarm is from " + (rows.firstOrNull { it.pkg == next }?.name ?: next) +
+                            ", which is not ticked.",
+                        color = c.permanent, fontSize = 13.sp,
+                    )
+                }
+                if (enabled && storedApps == null && alarmsEditable && !editable) {
+                    Text(
+                        "You can save this list once now. After that only on your change day.",
+                        color = c.muted, fontSize = 13.sp,
+                    )
+                }
+                if (enabled && alarmsEditable && (pickedApps != null || storedApps == null)) {
+                    SecondaryButton("Save alarm apps", onClick = {
+                        val next2 = ticked
+                        pickedApps = null
+                        act { SleepEngine.saveAlarmApps(ctx, next2) }
+                    })
+                }
+            }
         }
 
         FCard(modifier = Modifier.fillMaxWidth()) {
@@ -248,7 +307,11 @@ fun WellbeingTab(state: AppState) {
             confirmButton = {
                 TextButton(onClick = {
                     confirm = false
-                    act { SleepEngine.turnOn(ctx, draft) }
+                    val apps = ticked
+                    act {
+                        SleepEngine.saveAlarmApps(ctx, apps)
+                        SleepEngine.turnOn(ctx, draft)
+                    }
                 }) { Text("Turn on", color = c.permanent) }
             },
             dismissButton = { TextButton(onClick = { confirm = false }) { Text("Cancel", color = c.muted) } },

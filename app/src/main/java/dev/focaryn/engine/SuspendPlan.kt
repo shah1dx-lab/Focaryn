@@ -1,8 +1,8 @@
 package dev.focaryn.engine
 
 /**
- * Pure planner for [Suspender], the one object that pauses packages. Two reasons can want a package
- * paused: the browser guard and a schedule lock. A package stays paused while either still wants it.
+ * Pure planner for [Suspender], the one object that pauses packages. Three reasons can want a package
+ * paused: the browser guard, a schedule lock and Sleep mode. A package stays paused while any of them wants it.
  * [skipGuard] removes packages from the guard's wish only, so the coverage test can open a browser
  * for a short time but never a package a schedule wants paused.
  */
@@ -21,9 +21,10 @@ object SuspendPlan {
         wantSchedule: Set<String>,
         skipGuard: Set<String>,
         mine: Set<String>,
+        wantSleep: Set<String> = emptySet(),
         isPaused: (String) -> Boolean,
     ): Plan {
-        val target = (wantGuard - skipGuard) + wantSchedule
+        val target = (wantGuard - skipGuard) + wantSchedule + wantSleep
         val toOpen = mine - target
         val toPause = target.filter { !isPaused(it) }.toSet()
         return Plan(target, toOpen, toPause)
