@@ -1,5 +1,7 @@
 package dev.focaryn
 
+import androidx.compose.animation.Crossfade
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -57,6 +59,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             var theme by rememberSaveable { mutableStateOf(settings.theme) }
             var amoled by rememberSaveable { mutableStateOf(settings.amoled) }
+            var style by rememberSaveable { mutableStateOf(settings.style) }
             var screen by rememberSaveable { mutableStateOf(Screen.HOME) }
             var agreed by rememberSaveable { mutableStateOf(settings.agreementVersion >= AgreementText.VERSION) }
 
@@ -64,7 +67,9 @@ class MainActivity : ComponentActivity() {
                 screen = if (screen == Screen.SETUP || screen == Screen.HEALTH || screen == Screen.AGREEMENT_VIEW) Screen.SETTINGS else Screen.HOME
             }
 
-            FocarynTheme(theme, amoled) {
+            val holder = rememberSaveableStateHolder()
+
+            FocarynTheme(theme, amoled, style) {
                 if (!agreed) {
                     // Nothing else is reachable until the agreement is accepted. Locks that exist keep working.
                     AgreementScreen(settings = settings, onAccepted = {
@@ -73,29 +78,38 @@ class MainActivity : ComponentActivity() {
                     })
                     return@FocarynTheme
                 }
-                when (screen) {
-                    Screen.HOME -> HomeScreen(state = state, onSettings = { screen = Screen.SETTINGS })
-                    Screen.SETTINGS -> SettingsScreen(
-                        state = state,
-                        settings = settings,
-                        theme = theme,
-                        onTheme = {
-                            theme = it
-                            settings.theme = it
-                        },
-                        amoled = amoled,
-                        onAmoled = {
-                            amoled = it
-                            settings.amoled = it
-                        },
-                        onBack = { screen = Screen.HOME },
-                        onSetup = { screen = Screen.SETUP },
-                        onHealth = { screen = Screen.HEALTH },
-                        onAgreement = { screen = Screen.AGREEMENT_VIEW },
-                    )
-                    Screen.SETUP -> SetupScreen(state = state, onBack = { screen = Screen.SETTINGS })
-                    Screen.HEALTH -> HealthScreen(state = state, onBack = { screen = Screen.SETTINGS })
-                    Screen.AGREEMENT_VIEW -> AgreementReadOnly(settings = settings, onBack = { screen = Screen.SETTINGS })
+                Crossfade(targetState = screen, label = "screen") { shownScreen ->
+                    holder.SaveableStateProvider(shownScreen.name) {
+                        when (shownScreen) {
+                            Screen.HOME -> HomeScreen(state = state, onSettings = { screen = Screen.SETTINGS })
+                            Screen.SETTINGS -> SettingsScreen(
+                                state = state,
+                                settings = settings,
+                                theme = theme,
+                                onTheme = {
+                                    theme = it
+                                    settings.theme = it
+                                },
+                                amoled = amoled,
+                                onAmoled = {
+                                    amoled = it
+                                    settings.amoled = it
+                                },
+                                style = style,
+                                onStyle = {
+                                    style = it
+                                    settings.style = it
+                                },
+                                onBack = { screen = Screen.HOME },
+                                onSetup = { screen = Screen.SETUP },
+                                onHealth = { screen = Screen.HEALTH },
+                                onAgreement = { screen = Screen.AGREEMENT_VIEW },
+                            )
+                            Screen.SETUP -> SetupScreen(state = state, onBack = { screen = Screen.SETTINGS })
+                            Screen.HEALTH -> HealthScreen(state = state, onBack = { screen = Screen.SETTINGS })
+                            Screen.AGREEMENT_VIEW -> AgreementReadOnly(settings = settings, onBack = { screen = Screen.SETTINGS })
+                        }
+                    }
                 }
             }
         }

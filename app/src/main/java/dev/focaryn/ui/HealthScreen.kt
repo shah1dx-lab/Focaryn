@@ -78,7 +78,7 @@ fun HealthScreen(state: AppState, onBack: () -> Unit) {
     val engineBundle = remember(state.tick, bump) { TlockBridge.bundlePresent(ctx) }
 
     Scaffold(
-        containerColor = c.background,
+        containerColor = Focary.screen,
         topBar = {
             TopAppBar(
                 title = { Text("Health", fontWeight = FontWeight.SemiBold) },
@@ -88,8 +88,8 @@ fun HealthScreen(state: AppState, onBack: () -> Unit) {
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = c.background,
-                    scrolledContainerColor = c.background,
+                    containerColor = Focary.screen,
+                    scrolledContainerColor = Focary.screen,
                     titleContentColor = c.text,
                 ),
             )
@@ -121,6 +121,7 @@ fun HealthScreen(state: AppState, onBack: () -> Unit) {
                 }
             }
 
+            if (dev.focaryn.data.AppSettings.get(ctx).useShizuku) {
             FCard(modifier = Modifier.fillMaxWidth()) {
                 Text("Shizuku and debugging", color = c.text, fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.height(6.dp))
@@ -169,6 +170,7 @@ fun HealthScreen(state: AppState, onBack: () -> Unit) {
                     })
                 }
                 if (testResult.isNotEmpty()) Text(testResult, color = c.muted, fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp))
+            }
             }
 
             FCard(modifier = Modifier.fillMaxWidth()) {

@@ -1,5 +1,11 @@
 package dev.focaryn.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import dev.focaryn.data.UiStyle
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
@@ -107,9 +113,18 @@ fun chipBackground(c: Color): Color = c.copy(alpha = 0.14f)
 
 val LocalFocary = staticCompositionLocalOf { LightTokens }
 
+val LocalGlass = staticCompositionLocalOf { false }
+
 object Focary {
     val colors: FocaryColors
         @Composable get() = LocalFocary.current
+
+    val glass: Boolean
+        @Composable get() = LocalGlass.current
+
+    /** The colour behind a whole screen. Glass draws one soft backdrop, so screens stay see-through. */
+    val screen: Color
+        @Composable get() = if (LocalGlass.current) Color.Transparent else LocalFocary.current.background
 }
 
 fun Context.findActivity(): Activity? {
@@ -122,7 +137,12 @@ fun Context.findActivity(): Activity? {
 }
 
 @Composable
-fun FocarynTheme(mode: ThemeMode, amoled: Boolean, content: @Composable () -> Unit) {
+fun FocarynTheme(
+    mode: ThemeMode,
+    amoled: Boolean,
+    style: UiStyle = UiStyle.MATERIAL,
+    content: @Composable () -> Unit,
+) {
     val t = when (mode) {
         ThemeMode.LIGHT -> LightTokens
         ThemeMode.DARK -> if (amoled) AmoledTokens else DarkTokens
@@ -201,7 +221,25 @@ fun FocarynTheme(mode: ThemeMode, amoled: Boolean, content: @Composable () -> Un
         }
     }
 
-    CompositionLocalProvider(LocalFocary provides t) {
-        MaterialTheme(colorScheme = scheme, content = content)
+    val glass = style == UiStyle.GLASS
+    CompositionLocalProvider(LocalFocary provides t, LocalGlass provides glass) {
+        MaterialTheme(colorScheme = scheme) {
+            if (glass) {
+                // Soft colour glows for the cards to show through. No live blur, so it stays smooth.
+                val glow = if (t.dark) 0.22f else 0.16f
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(t.background)
+                        .background(
+                            Brush.linearGradient(
+                                listOf(t.accent.copy(alpha = glow), Color.Transparent, t.drand.copy(alpha = glow)),
+                            ),
+                        ),
+                ) { content() }
+            } else {
+                content()
+            }
+        }
     }
 }

@@ -1,5 +1,6 @@
 package dev.focaryn.ui
 
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -29,14 +30,25 @@ import androidx.compose.ui.unit.sp
 @Composable
 fun FCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     val c = Focary.colors
+    val glass = Focary.glass
+    val fill = when {
+        !glass -> c.surface
+        c.dark -> Color.White.copy(alpha = 0.06f)
+        else -> Color.White.copy(alpha = 0.55f)
+    }
+    val edge = when {
+        !glass -> BorderStroke(1.dp, c.outline)
+        c.dark -> BorderStroke(1.dp, Brush.linearGradient(listOf(Color.White.copy(alpha = 0.28f), Color.White.copy(alpha = 0.05f))))
+        else -> BorderStroke(1.dp, Brush.linearGradient(listOf(Color.White, c.outline)))
+    }
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(14.dp),
-        color = c.surface,
+        color = fill,
         contentColor = c.text,
         tonalElevation = 0.dp,
         shadowElevation = 0.dp,
-        border = BorderStroke(1.dp, c.outline),
+        border = edge,
     ) {
         Column(modifier = Modifier.padding(16.dp), content = content)
     }

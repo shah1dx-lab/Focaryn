@@ -355,6 +355,29 @@ object Sites {
         return out
     }
 
+    /**
+     * For the list on screen only: apps that open any web address, as Android's own "default browser"
+     * rule does. Players and download apps that only take some links are left out. Blocking and
+     * watching still use [browserPackages], which stays wide.
+     */
+    fun realBrowsers(c: Context): Set<String> {
+        val probe = Intent(Intent.ACTION_VIEW, Uri.parse("https://example.com/")).addCategory(Intent.CATEGORY_BROWSABLE)
+        val found = try {
+            c.packageManager.queryIntentActivities(probe, PackageManager.MATCH_ALL or PackageManager.GET_RESOLVED_FILTER)
+        } catch (_: Throwable) {
+            emptyList()
+        }
+        val out = HashSet<String>()
+        for (ri in found) {
+            val f = ri.filter
+            if (f == null || (f.countDataAuthorities() == 0 && f.countDataPaths() == 0)) {
+                ri.activityInfo?.packageName?.let { out.add(it) }
+            }
+        }
+        out.remove(c.packageName)
+        return if (out.isEmpty()) browserPackages(c) else out
+    }
+
     /** Browsers that block the locked sites by themselves, so Browser watch has nothing to do there. */
     fun leftAlone(c: Context): Set<String> {
         if (AppSettings.get(c).siteMethod == SiteMethod.OFF) return emptySet()

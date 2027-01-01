@@ -82,6 +82,8 @@ class EngineLogicTest {
         assertEquals("less than 1m", Fmt.span(59_000))
         assertEquals("12m", Fmt.span(12 * 60_000L))
         assertEquals("3h 20m", Fmt.span((3 * 3600 + 20 * 60) * 1000L))
+        assertEquals("about 4 years", Fmt.longSpan(1458L * 86_400_000L))
+        assertEquals("4d 1h", Fmt.longSpan((4 * 86400 + 3600) * 1000L))
         assertEquals("4d 1h", Fmt.span((4 * 86400 + 3600 + 59) * 1000L))
     }
 

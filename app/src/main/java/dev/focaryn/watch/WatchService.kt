@@ -47,6 +47,8 @@ class WatchService : AccessibilityService() {
 
     /** Browsers whose bar was found by its name; the position guess is not used for them. */
     private val knownBars = HashSet<String>()
+    private val seenNow = HashSet<String>()
+    private val cover by lazy { BlockCover(this) }
     private val lastEscape = HashMap<String, Long>()
     private val logged = HashMap<String, Long>()
     private var receiverOn = false
@@ -104,6 +106,10 @@ class WatchService : AccessibilityService() {
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         val pkg = event?.packageName?.toString() ?: return
+        if (pkg == BlockCover.SETTINGS) {
+            guard { cover.check() }
+            return
+        }
         if (pkg !in browsers) return
         queue()
     }
@@ -126,6 +132,7 @@ class WatchService : AccessibilityService() {
         instance = null
         connected = false
         main.removeCallbacksAndMessages(null)
+        guard { cover.hide() }
         if (receiverOn) {
             guard { unregisterReceiver(packageReceiver) }
             receiverOn = false
@@ -158,7 +165,8 @@ class WatchService : AccessibilityService() {
                 guard {
                     val info = serviceInfo
                     if (info != null) {
-                        info.packageNames = if (found.isEmpty()) arrayOf(packageName) else found.toTypedArray()
+                        // Settings is only for Android's "blocked" box (BlockCover).
+                        info.packageNames = (found + BlockCover.SETTINGS).toTypedArray()
                         serviceInfo = info
                     }
                 }
@@ -302,6 +310,7 @@ class WatchService : AccessibilityService() {
             if (pkg in leftAlone) continue
             val bar = look(pkg, root)
             val host = bar.host ?: continue
+            if (seenNow.add(pkg)) Watch.markSeen(this, pkg)
             if (bar.editing || !blocked(host)) continue
             escape(pkg, host, bar.node)
             return

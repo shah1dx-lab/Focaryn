@@ -142,7 +142,7 @@ fun AgreementScreen(settings: AppSettings, onAccepted: () -> Unit) {
 fun AgreementReadOnly(settings: AppSettings, onBack: () -> Unit) {
     val c = Focary.colors
     Scaffold(
-        containerColor = c.background,
+        containerColor = Focary.screen,
         topBar = {
             TopAppBar(
                 title = { Text("User agreement", fontWeight = FontWeight.SemiBold) },
@@ -152,8 +152,8 @@ fun AgreementReadOnly(settings: AppSettings, onBack: () -> Unit) {
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = c.background,
-                    scrolledContainerColor = c.background,
+                    containerColor = Focary.screen,
+                    scrolledContainerColor = Focary.screen,
                     titleContentColor = c.text,
                 ),
             )

@@ -28,7 +28,7 @@ object Help {
         "sites.coverage" to ("Browser coverage" to "Shows which of your browsers really block your sites. Some browsers ignore the system rules."),
         "sites.test" to ("Test a browser" to "Opens a test page in that browser. If Focaryn sees the request, the browser is covered."),
         "sites.guard" to ("Browser guard" to "What to do with a browser that cannot block sites: nothing, warn you, or stop it from opening. While Browser watch is on, no browser is stopped."),
-        "watch.what" to ("Browser watch" to "Reads the address bar of your browsers. When the address is a locked site, it sends the browser to another page or goes back. It only sees web browsers, and it does not save other addresses. A browser that hides its address bar cannot be watched."),
+        "watch.what" to ("Browser watch" to "Reads the address bar of your browsers. When the address is a locked site, it sends the browser to another page or goes back. It sees web browsers and Android's 'blocked' box only, and it does not save other addresses. A browser that hides its address bar cannot be watched."),
         "watch.on" to ("Turn on Browser watch" to "Switches on Focaryn's accessibility service. While a site is locked, Focaryn switches it back on if something turns it off. That needs the secure settings permission from Setup."),
         "watch.off" to ("Turn off Browser watch" to "Possible only while no site is locked."),
         "watch.restricted" to ("Restricted settings" to "Android 13 and newer may refuse accessibility for apps installed from a file. In App info, tap the three dots and Allow restricted settings, then try again."),
@@ -80,6 +80,8 @@ object Help {
         "sleep.on" to ("Turn on" to "Needs one finished test first. After this you can change it only on the change day."),
         "sleep.save" to ("Save changes" to "Saves the new times and tries. Only possible on the change day."),
         "sleep.off" to ("Turn off" to "Ends Sleep mode. Only possible on the change day."),
+        "set.style" to ("Style" to "Material is the usual look. Glass shows see-through cards with soft edges. Both work with Light, Dark and AMOLED."),
+        "debug.shizuku" to ("I use Shizuku" to "Turn on to see the debugging options. If you do not use Shizuku you do not need them."),
         "about" to ("About" to "The app name, version and build type."),
         "giveup" to ("Give up device owner" to "Removes the device owner role. Only possible when nothing is locked."),
     )

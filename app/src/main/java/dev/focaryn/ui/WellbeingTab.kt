@@ -1,5 +1,6 @@
 package dev.focaryn.ui
 
+import androidx.compose.runtime.saveable.rememberSaveable
 import android.app.TimePickerDialog
 import android.content.Context
 import android.text.format.DateFormat
@@ -103,11 +104,11 @@ fun WellbeingTab(state: AppState) {
     }
     val emergencyOk = remember(state.tick) { SleepEngine.emergencyIntent(ctx) != null }
 
-    var nights by remember { mutableIntStateOf(saved?.nights ?: ScheduleRule.ALL_DAYS) }
-    var startMin by remember { mutableIntStateOf(saved?.startMin ?: (23 * 60)) }
-    var endMin by remember { mutableIntStateOf(saved?.endMin ?: (6 * 60)) }
-    var tries by remember { mutableIntStateOf(saved?.tries ?: SleepRules.MIN_TRIES) }
-    var changeDay by remember { mutableIntStateOf(saved?.changeDay ?: 7) }
+    var nights by rememberSaveable { mutableIntStateOf(saved?.nights ?: ScheduleRule.ALL_DAYS) }
+    var startMin by rememberSaveable { mutableIntStateOf(saved?.startMin ?: (23 * 60)) }
+    var endMin by rememberSaveable { mutableIntStateOf(saved?.endMin ?: (6 * 60)) }
+    var tries by rememberSaveable { mutableIntStateOf(saved?.tries ?: SleepRules.MIN_TRIES) }
+    var changeDay by rememberSaveable { mutableIntStateOf(saved?.changeDay ?: 7) }
     var confirm by remember { mutableStateOf(false) }
 
     val draft = SleepRule(ZoneId.systemDefault().id, nights, startMin, endMin, tries, changeDay)

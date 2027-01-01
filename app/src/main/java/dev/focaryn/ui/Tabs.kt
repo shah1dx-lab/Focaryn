@@ -1,5 +1,11 @@
 package dev.focaryn.ui
 
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import android.content.Intent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
@@ -82,9 +88,12 @@ import kotlinx.coroutines.withContext
 enum class Tab(val label: String) {
     APPS("Apps"),
     SITES("Sites"),
-    LOG("Log"),
     WELLBEING("Wellbeing"),
+    LOG("Log"),
 }
+
+private val rowCache = java.util.concurrent.ConcurrentHashMap<ItemKind, List<Item>>()
+private val logoCache = java.util.concurrent.ConcurrentHashMap<String, android.graphics.Bitmap>()
 
 private fun Tab.icon() = when (this) {
     Tab.APPS -> FIcons.Apps
@@ -101,17 +110,19 @@ private fun Tab.color(c: FocaryColors): Color = when (this) {
 }
 
 /** The main screen: top bar with a gear, three tabs at the bottom. */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun HomeScreen(state: AppState, onSettings: () -> Unit) {
     val c = Focary.colors
-    var tab by rememberSaveable { mutableStateOf(Tab.APPS) }
+    val pager = rememberPagerState(pageCount = { Tab.values().size })
+    val scope = rememberCoroutineScope()
+    val tab = Tab.values()[pager.currentPage]
     var addApp by remember { mutableStateOf(false) }
     var addSite by remember { mutableStateOf(false) }
     var coverage by remember { mutableStateOf(false) }
 
     Scaffold(
-        containerColor = c.background,
+        containerColor = Focary.screen,
         topBar = {
             TopAppBar(
                 title = { Text("Focaryn", fontWeight = FontWeight.SemiBold) },
@@ -121,8 +132,8 @@ fun HomeScreen(state: AppState, onSettings: () -> Unit) {
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = c.background,
-                    scrolledContainerColor = c.background,
+                    containerColor = Focary.screen,
+                    scrolledContainerColor = Focary.screen,
                     titleContentColor = c.text,
                 ),
             )
@@ -130,12 +141,12 @@ fun HomeScreen(state: AppState, onSettings: () -> Unit) {
         bottomBar = {
             Column {
                 HorizontalDivider(color = c.outline)
-                NavigationBar(containerColor = c.background, tonalElevation = 0.dp) {
+                NavigationBar(containerColor = Focary.screen, tonalElevation = 0.dp) {
                     for (t in Tab.values()) {
                         val tint = t.color(c)
                         NavigationBarItem(
                             selected = tab == t,
-                            onClick = { tab = t },
+                            onClick = { scope.launch { pager.animateScrollToPage(t.ordinal) } },
                             icon = { Icon(t.icon(), contentDescription = t.label) },
                             label = { Text(t.label) },
                             colors = NavigationBarItemDefaults.colors(
@@ -169,11 +180,13 @@ fun HomeScreen(state: AppState, onSettings: () -> Unit) {
         },
     ) { padding ->
         Box(modifier = Modifier.padding(padding).fillMaxSize()) {
-            when (tab) {
-                Tab.APPS -> ItemsTab(ItemKind.APP, state, onCoverage = {})
-                Tab.SITES -> ItemsTab(ItemKind.SITE, state, onCoverage = { coverage = true })
-                Tab.LOG -> LogTab(state)
-                Tab.WELLBEING -> WellbeingTab(state)
+            HorizontalPager(state = pager, modifier = Modifier.fillMaxSize()) { page ->
+                when (Tab.values()[page]) {
+                    Tab.APPS -> ItemsTab(ItemKind.APP, state, onCoverage = {})
+                    Tab.SITES -> ItemsTab(ItemKind.SITE, state, onCoverage = { coverage = true })
+                    Tab.WELLBEING -> WellbeingTab(state)
+                    Tab.LOG -> LogTab(state)
+                }
             }
         }
     }
@@ -204,7 +217,10 @@ fun HomeScreen(state: AppState, onSettings: () -> Unit) {
 @Composable
 private fun ItemsTab(kind: ItemKind, state: AppState, onCoverage: () -> Unit) {
     val ctx = LocalContext.current
-    val rows = remember(state.tick, kind, AppLogos.revision) { Items.list(ctx, kind) }
+    val loaded by produceState(rowCache[kind], state.tick, kind, AppLogos.revision) {
+        value = withContext(Dispatchers.IO) { Items.list(ctx, kind) }.also { rowCache[kind] = it }
+    }
+    val rows = loaded ?: emptyList()
     var phoneNow by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) {
         while (true) {
@@ -223,13 +239,10 @@ private fun ItemsTab(kind: ItemKind, state: AppState, onCoverage: () -> Unit) {
             if (kind == ItemKind.APP) {
                 StatusStrip(state)
             } else {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    WatchCard(state)
-                    CoverageCard(state, onCoverage)
-                }
+                WatchCard(state, onCoverage)
             }
         }
-        if (rows.isEmpty()) {
+        if (loaded != null && rows.isEmpty()) {
             item { EmptyState(if (kind == ItemKind.APP) "Nothing here yet. Add an app, then lock it." else "Nothing here yet. Add a site, then lock it.") }
         } else {
             items(rows, key = { it.id }) { row -> ItemRow(row, trusted, phoneNow) { selectedId = row.id } }
@@ -292,7 +305,10 @@ private fun ItemRow(item: Item, trustedNow: Long?, phoneNow: Long, onClick: () -
     val ctx = LocalContext.current
     val data = remember(item.json) { ItemData.fromJson(item.json) }
     val lock = data.lock
-    val logo = remember(data.logo, data.iconPkg) { loadLogo(ctx, data) }
+    val key = data.logo + "|" + data.iconPkg
+    val logo by produceState(logoCache[key], key) {
+        if (value == null) value = withContext(Dispatchers.IO) { loadLogo(ctx, data) }?.also { logoCache[key] = it }
+    }
     FCard(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).clickable { onClick() }) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
@@ -302,8 +318,9 @@ private fun ItemRow(item: Item, trustedNow: Long?, phoneNow: Long, onClick: () -
                     .background(c.outline),
                 contentAlignment = Alignment.Center,
             ) {
-                if (logo != null) {
-                    Image(bitmap = logo.asImageBitmap(), contentDescription = null, modifier = Modifier.size(40.dp))
+                val shown = logo
+                if (shown != null) {
+                    Image(bitmap = shown.asImageBitmap(), contentDescription = null, modifier = Modifier.size(40.dp))
                 } else {
                     Text(item.title.take(1).uppercase(), color = c.text, fontWeight = FontWeight.SemiBold)
                 }

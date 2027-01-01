@@ -30,6 +30,14 @@ object Watch {
     private fun prefs(c: Context) =
         Db.deviceContext(c).getSharedPreferences("focaryn_watch", Context.MODE_PRIVATE)
 
+    /** Browsers where Browser watch has already read an address. */
+    fun seen(c: Context): Set<String> = prefs(c).getStringSet("seen_bars", emptySet())?.toSet() ?: emptySet()
+
+    fun markSeen(c: Context, pkg: String) {
+        val have = seen(c)
+        if (pkg !in have) prefs(c).edit().putStringSet("seen_bars", have + pkg).apply()
+    }
+
     private val serviceName: String get() = WatchService::class.java.name
 
     /** Switched on in Android's accessibility settings. */

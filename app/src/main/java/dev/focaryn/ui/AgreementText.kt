@@ -5,7 +5,7 @@ package dev.focaryn.ui
  * Plain words, not legal advice. Raise [VERSION] when the text changes: the screen is then shown again.
  */
 object AgreementText {
-    const val VERSION = 3
+    const val VERSION = 4
     const val COUNTDOWN_SEC = 60
     const val REPO_URL = "https://github.com/shah1dx-lab/Focaryn"
 
@@ -52,7 +52,8 @@ object AgreementText {
         "Accessibility service (Browser watch, only if you switch it on)" to
             "To block your locked sites inside every browser. Android sends it events from web browsers only. It reads the " +
             "browser's address bar and buttons, skips the web page, and moves the browser away when the address is a " +
-            "locked site.",
+            "locked site. It also looks at small Settings boxes, only to cover Android's 'blocked by work policy' " +
+            "box with Focaryn's own.",
         "Phone calls (READ_PHONE_STATE, ANSWER_PHONE_CALLS)" to
             "Only for Sleep mode: to notice a ringing call on the lock screen and to open, answer or end it. Focaryn " +
             "does not read your call list or numbers and records nothing.",

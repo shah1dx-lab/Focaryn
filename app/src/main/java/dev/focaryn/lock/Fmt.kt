@@ -20,6 +20,16 @@ object Fmt {
         }
     }
 
+    /** Long waits in words: "about 4 years", "about 5 months". Shorter ones as [span]. */
+    fun longSpan(ms: Long): String {
+        val days = ms / 86_400_000L
+        return when {
+            days >= 700L -> "about " + (days + 182L) / 365L + " years"
+            days >= 60L -> "about " + (days + 15L) / 30L + " months"
+            else -> span(ms)
+        }
+    }
+
     /** "Jan 3, 14:20" in the phone's time zone. */
     fun dateTime(ms: Long): String = SimpleDateFormat("MMM d, HH:mm", Locale.getDefault()).format(Date(ms))
 

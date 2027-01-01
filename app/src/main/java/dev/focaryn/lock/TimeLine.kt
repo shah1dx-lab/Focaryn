@@ -25,10 +25,10 @@ object TimeLine {
         val suffix = if (lock.type == LockType.DRAND) " (then your code)" else ""
         if (trustedNowMs != null) {
             val left = end - trustedNowMs
-            return if (left <= 0L) "Ending now$suffix" else "Opens in " + Fmt.span(left) + suffix
+            return if (left <= 0L) "Ending now$suffix" else "Opens in " + Fmt.longSpan(left) + suffix
         }
         val guess = end - phoneNowMs
-        val g = if (guess <= 0L) "soon" else "~" + Fmt.span(guess)
+        val g = if (guess <= 0L) "soon" else "~" + Fmt.longSpan(guess)
         return "Not verified yet, $g"
     }
 

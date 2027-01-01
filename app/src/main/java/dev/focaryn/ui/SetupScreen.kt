@@ -53,7 +53,7 @@ fun SetupScreen(state: AppState, onBack: () -> Unit) {
     val secureCmd = "adb shell pm grant $pkg android.permission.WRITE_SECURE_SETTINGS"
 
     Scaffold(
-        containerColor = c.background,
+        containerColor = Focary.screen,
         topBar = {
             TopAppBar(
                 title = { Text("Setup", fontWeight = FontWeight.SemiBold) },
@@ -63,8 +63,8 @@ fun SetupScreen(state: AppState, onBack: () -> Unit) {
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = c.background,
-                    scrolledContainerColor = c.background,
+                    containerColor = Focary.screen,
+                    scrolledContainerColor = Focary.screen,
                     titleContentColor = c.text,
                 ),
             )

@@ -1,5 +1,6 @@
 package dev.focaryn.ui
 
+import androidx.compose.material3.Switch
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -41,12 +42,33 @@ fun DebugCard(state: AppState, settings: AppSettings) {
     val c = Focary.colors
     val locked = state.anyLocked
     var mode by remember { mutableStateOf(settings.debugMode) }
+    var shizuku by remember { mutableStateOf(settings.useShizuku) }
+    // Switching Shizuku off also ends the window, which loosens things: not while something is locked.
+    val canHide = mode != DebugMode.WINDOW || Strict.mode(mode, DebugMode.OFF, locked)
     var closeAfter by remember { mutableStateOf(settings.closeAfterMin) }
     var grace by remember { mutableStateOf(settings.graceSec) }
     var windows by remember { mutableStateOf(settings.windowsPerBoot) }
     var within by remember { mutableStateOf(settings.openWithinMin) }
 
     FCard(modifier = Modifier.fillMaxWidth()) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("I use Shizuku", color = c.text, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+            HelpDot("debug.shizuku")
+            Switch(
+                checked = shizuku,
+                enabled = !shizuku || canHide,
+                onCheckedChange = { on ->
+                    shizuku = on
+                    settings.useShizuku = on
+                    if (!on && mode == DebugMode.WINDOW) {
+                        mode = DebugMode.OFF
+                        settings.debugMode = DebugMode.OFF
+                        state.refresh()
+                    }
+                },
+            )
+        }
+        if (!shizuku) return@FCard
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("Debugging protection", color = c.text, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
             HelpDot("debug.mode")

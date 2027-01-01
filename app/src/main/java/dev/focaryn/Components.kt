@@ -27,6 +27,23 @@ import dev.focaryn.engine.SiteSink
 import dev.focaryn.engine.Sites
 import dev.focaryn.sleep.SleepEngine
 
+/** Both services use this same notification, so only one is ever shown. */
+private fun Service.startBlockerForeground() {
+    val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+    nm.createNotificationChannel(NotificationChannel("focaryn", "Focaryn", NotificationManager.IMPORTANCE_MIN))
+    guard { nm.deleteNotificationChannel("focaryn_sink") }
+    val n = Notification.Builder(this, "focaryn")
+        .setContentTitle("Focaryn blocker is active")
+        .setSmallIcon(R.drawable.ic_stat_focaryn)
+        .setOngoing(true)
+        .build()
+    if (android.os.Build.VERSION.SDK_INT >= 34) {
+        startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+    } else {
+        startForeground(1, n)
+    }
+}
+
 class AdminReceiver : DeviceAdminReceiver() {
     override fun onEnabled(context: Context, intent: Intent) {
         EventLog.add(context, Cat.SYSTEM, "Device owner is active")
@@ -125,20 +142,7 @@ class EnforceService : Service() {
 
     override fun onCreate() {
         super.onCreate()
-        val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        nm.createNotificationChannel(
-            NotificationChannel("focaryn", "Focaryn", NotificationManager.IMPORTANCE_MIN)
-        )
-        val n = Notification.Builder(this, "focaryn")
-            .setContentTitle("Focaryn is active")
-            .setSmallIcon(R.drawable.ic_stat_focaryn)
-            .setOngoing(true)
-            .build()
-        if (android.os.Build.VERSION.SDK_INT >= 34) {
-            startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
-        } else {
-            startForeground(1, n)
-        }
+        startBlockerForeground()
 
         val f = IntentFilter().apply {
             addAction(Intent.ACTION_PACKAGE_ADDED)
@@ -206,20 +210,7 @@ class LockAnchorService : Service() {
 class SiteSinkService : Service() {
     override fun onCreate() {
         super.onCreate()
-        val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        nm.createNotificationChannel(
-            NotificationChannel("focaryn_sink", "Focaryn site blocker", NotificationManager.IMPORTANCE_MIN)
-        )
-        val n = Notification.Builder(this, "focaryn_sink")
-            .setContentTitle("Focaryn site blocker is active")
-            .setSmallIcon(R.drawable.ic_stat_focaryn)
-            .setOngoing(true)
-            .build()
-        if (android.os.Build.VERSION.SDK_INT >= 34) {
-            startForeground(2, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
-        } else {
-            startForeground(2, n)
-        }
+        startBlockerForeground()
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {

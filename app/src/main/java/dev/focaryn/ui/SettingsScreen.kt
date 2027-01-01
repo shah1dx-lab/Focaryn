@@ -1,5 +1,6 @@
 package dev.focaryn.ui
 
+import dev.focaryn.data.UiStyle
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -64,6 +65,8 @@ fun SettingsScreen(
     onTheme: (ThemeMode) -> Unit,
     amoled: Boolean,
     onAmoled: (Boolean) -> Unit,
+    style: UiStyle,
+    onStyle: (UiStyle) -> Unit,
     onBack: () -> Unit,
     onSetup: () -> Unit,
     onHealth: () -> Unit,
@@ -71,7 +74,7 @@ fun SettingsScreen(
 ) {
     val c = Focary.colors
     Scaffold(
-        containerColor = c.background,
+        containerColor = Focary.screen,
         topBar = {
             TopAppBar(
                 title = { Text("Settings", fontWeight = FontWeight.SemiBold) },
@@ -81,8 +84,8 @@ fun SettingsScreen(
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = c.background,
-                    scrolledContainerColor = c.background,
+                    containerColor = Focary.screen,
+                    scrolledContainerColor = Focary.screen,
                     titleContentColor = c.text,
                 ),
             )
@@ -96,7 +99,7 @@ fun SettingsScreen(
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            ThemeCard(theme, onTheme, amoled, onAmoled)
+            ThemeCard(theme, onTheme, amoled, onAmoled, style, onStyle)
             DebugCard(state, settings)
             SetupRow(state, onSetup)
             HealthRow(onHealth)
@@ -118,7 +121,14 @@ private fun SectionTitle(text: String, helpId: String?) {
 }
 
 @Composable
-private fun ThemeCard(theme: ThemeMode, onTheme: (ThemeMode) -> Unit, amoled: Boolean, onAmoled: (Boolean) -> Unit) {
+private fun ThemeCard(
+    theme: ThemeMode,
+    onTheme: (ThemeMode) -> Unit,
+    amoled: Boolean,
+    onAmoled: (Boolean) -> Unit,
+    style: UiStyle,
+    onStyle: (UiStyle) -> Unit,
+) {
     val c = Focary.colors
     FCard(modifier = Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -127,6 +137,14 @@ private fun ThemeCard(theme: ThemeMode, onTheme: (ThemeMode) -> Unit, amoled: Bo
             Spacer(Modifier.weight(1f))
             for (mode in ThemeMode.values()) {
                 FChip(mode.label, theme == mode, { onTheme(mode) }, modifier = Modifier.padding(start = 8.dp))
+            }
+        }
+        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text("Style", color = c.text)
+            HelpDot("set.style")
+            Spacer(Modifier.weight(1f))
+            for (s in UiStyle.values()) {
+                FChip(s.label, style == s, { onStyle(s) }, modifier = Modifier.padding(start = 8.dp))
             }
         }
         val dark = theme == ThemeMode.DARK

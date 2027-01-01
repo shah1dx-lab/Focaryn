@@ -1,5 +1,6 @@
 package dev.focaryn.ui
 
+import dev.focaryn.watch.Watch
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -33,29 +34,37 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private fun coverLine(b: Sites.BrowserInfo, watching: Boolean, leftAlone: Set<String>): String = when {
+private fun coverLine(b: Sites.BrowserInfo, watching: Boolean, leftAlone: Set<String>, seen: Set<String>): String = when {
     b.tested == Cover.COVERED -> "Covered: its requests reach Focaryn"
     watching && b.pkg in leftAlone -> "Blocks your sites by itself"
-    watching -> "Browser watch blocks your sites here"
+    watching && b.pkg in seen -> "Checked: Browser watch works here"
+    watching -> "Checked quietly the first time you use it"
     b.tested == Cover.NOT_COVERED -> "Not covered: it ignores the system rules"
     b.effective == Cover.NOT_COVERED -> "Not covered (assumed, Firefox family). Test to be sure"
     else -> "Not tested yet"
 }
 
-/** The card at the top of the Sites tab: one line of coverage, tap for the list. */
+private var lastList: List<Sites.BrowserInfo>? = null
+
+private fun listed(ctx: android.content.Context): List<Sites.BrowserInfo> {
+    val real = Sites.realBrowsers(ctx)
+    return Sites.browsers(ctx).filter { it.pkg in real }.also { lastList = it }
+}
+
+/** The coverage line inside the Browser watch card: tap for the list. */
 @Composable
-fun CoverageCard(state: AppState, onOpen: () -> Unit) {
+fun CoverageRow(state: AppState, onOpen: () -> Unit) {
     val c = Focary.colors
     val ctx = LocalContext.current
-    var browsers by remember { mutableStateOf<List<Sites.BrowserInfo>?>(null) }
+    var browsers by remember { mutableStateOf(lastList) }
     LaunchedEffect(state.tick) {
-        browsers = withContext(Dispatchers.IO) { Sites.browsers(ctx) }
+        browsers = withContext(Dispatchers.IO) { listed(ctx) }
     }
     val list = browsers
     val summary = when {
-        list == null -> "Checking..."
+        list == null -> " "
         list.isEmpty() -> "No browsers found"
-        state.watchRunning -> "Browser watch covers them. Browsers found: ${list.size}"
+        state.watchRunning -> "Browsers found: ${list.size}"
         else -> {
             val cov = list.count { it.tested == Cover.COVERED }
             val no = list.count { it.effective == Cover.NOT_COVERED }
@@ -63,14 +72,12 @@ fun CoverageCard(state: AppState, onOpen: () -> Unit) {
             "$cov covered, $no not covered, $un not tested"
         }
     }
-    FCard(modifier = Modifier.fillMaxWidth().clickable { onOpen() }) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text("Browser coverage", color = c.text, fontWeight = FontWeight.SemiBold)
-                Text(summary, color = c.muted, fontSize = 13.sp)
-            }
-            HelpDot("sites.coverage")
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().clickable { onOpen() }) {
+        Column(modifier = Modifier.weight(1f).padding(vertical = 6.dp)) {
+            Text("Browser coverage", color = c.text, fontWeight = FontWeight.SemiBold)
+            Text(summary, color = c.muted, fontSize = 13.sp)
         }
+        HelpDot("sites.coverage")
     }
 }
 
@@ -82,12 +89,14 @@ fun CoverageSheet(state: AppState, onDismiss: () -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     var bump by remember { mutableIntStateOf(0) }
-    var browsers by remember { mutableStateOf<List<Sites.BrowserInfo>>(emptyList()) }
+    var browsers by remember { mutableStateOf(lastList ?: emptyList()) }
+    var seen by remember { mutableStateOf<Set<String>>(emptySet()) }
     var testing by remember { mutableStateOf<String?>(null) }
     val results = remember { mutableStateMapOf<String, String>() }
     var leftAlone by remember { mutableStateOf<Set<String>>(emptySet()) }
     LaunchedEffect(bump) {
-        browsers = withContext(Dispatchers.IO) { Sites.browsers(ctx) }
+        browsers = withContext(Dispatchers.IO) { listed(ctx) }
+        seen = withContext(Dispatchers.IO) { Watch.seen(ctx) }
         leftAlone = withContext(Dispatchers.IO) { Sites.leftAlone(ctx) }
     }
 
@@ -105,7 +114,7 @@ fun CoverageSheet(state: AppState, onDismiss: () -> Unit) {
             Spacer(Modifier.height(4.dp))
             Text(
                 if (state.watchRunning) {
-                    "Browser watch is on, so no browser is stopped. A test only shows whether the system rules reach a browser as well."
+                    "Browser watch is on, so there is nothing to test by hand."
                 } else {
                     "A test turns the system rules on for about a minute, opens a test page in that browser, and waits 10 seconds to see if the request reaches Focaryn."
                 },
@@ -122,13 +131,13 @@ fun CoverageSheet(state: AppState, onDismiss: () -> Unit) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(b.label, color = c.text, fontWeight = FontWeight.SemiBold)
                             Text(
-                                coverLine(b, state.watchRunning, leftAlone),
+                                coverLine(b, state.watchRunning, leftAlone, seen),
                                 color = if (b.tested == Cover.COVERED || state.watchRunning) c.ok else c.muted,
                                 fontSize = 12.sp,
                             )
                             if (b.suspended) Text("Stopped by the browser guard", color = c.muted, fontSize = 12.sp)
                         }
-                        WithHelp("sites.test") {
+                        if (!state.watchRunning) WithHelp("sites.test") {
                             SecondaryButton(
                                 if (testing == b.pkg) "Testing..." else "Test",
                                 enabled = testing == null && state.deviceOwner,

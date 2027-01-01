@@ -9,6 +9,12 @@ enum class ThemeMode(val label: String) {
     DARK("Dark"),
 }
 
+/** How the screens look. Material is the old look; Glass is see-through cards. */
+enum class UiStyle(val label: String) {
+    MATERIAL("Material"),
+    GLASS("Glass"),
+}
+
 /** Debugging protection. */
 enum class DebugMode(val label: String) {
     OFF("Off"),
@@ -64,6 +70,15 @@ class AppSettings private constructor(ctx: Context) {
     var amoled: Boolean
         get() = prefs.getBoolean(K_AMOLED, true)
         set(v) = prefs.edit().putBoolean(K_AMOLED, v).apply()
+
+    var style: UiStyle
+        get() = enumOf("style", UiStyle.MATERIAL)
+        set(v) = prefs.edit().putString("style", v.name).apply()
+
+    /** Shows the Shizuku options. Until chosen, it is on for people who already use the Shizuku window. */
+    var useShizuku: Boolean
+        get() = prefs.getBoolean("use_shizuku", debugMode == DebugMode.WINDOW)
+        set(v) = prefs.edit().putBoolean("use_shizuku", v).apply()
 
     /** Typed words go to public app lists to find package names. Always on; no switch any more. */
     val onlineNames: Boolean = true

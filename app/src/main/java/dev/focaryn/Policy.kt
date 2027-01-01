@@ -1,5 +1,6 @@
 package dev.focaryn
 
+import dev.focaryn.engine.BlockLines
 import android.Manifest
 import android.app.admin.DevicePolicyManager
 import android.content.ComponentName
@@ -51,6 +52,7 @@ object Policy {
         guard { d.setUserControlDisabledPackages(a, listOf(me)) }
 
         for (r in RESTRICTIONS) guard { d.addUserRestriction(a, r) }
+        guard { d.setShortSupportMessage(a, BlockLines.today()) }
 
         // Debugging: only "Always blocked" is a plain restriction. The Shizuku window switches
         // wireless debugging off by itself and never uses this restriction.
@@ -85,6 +87,7 @@ object Policy {
         for (r in RESTRICTIONS + SLEEP_RESTRICTIONS + UserManager.DISALLOW_DEBUGGING_FEATURES) {
             guard { d.clearUserRestriction(a, r) }
         }
+        guard { d.setShortSupportMessage(a, null) }
         guard { d.setUserControlDisabledPackages(a, emptyList()) }
         guard { d.setUninstallBlocked(a, ctx.packageName, false) }
     }

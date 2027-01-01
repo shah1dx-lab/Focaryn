@@ -16,7 +16,7 @@ import dev.focaryn.watch.Watch
 
 /** At the top of the Sites tab: whether Browser watch runs, and the button to turn it on. */
 @Composable
-fun WatchCard(state: AppState) {
+fun WatchCard(state: AppState, onCoverage: () -> Unit) {
     val c = Focary.colors
     val ctx = LocalContext.current
     val on = state.watchOn
@@ -66,5 +66,7 @@ fun WatchCard(state: AppState) {
                 })
             }
         }
+        Spacer(Modifier.height(6.dp))
+        CoverageRow(state, onCoverage)
     }
 }
