@@ -26,6 +26,7 @@ import dev.focaryn.lock.ItemData
 import dev.focaryn.lock.LockType
 import dev.focaryn.net.TrustedClock
 import dev.focaryn.sleep.SleepEngine
+import dev.focaryn.watch.PayPause
 import dev.focaryn.watch.Watch
 import dev.focaryn.watch.WatchService
 
@@ -87,6 +88,7 @@ object Guardian {
         }
         if (TrustedClock.dueForSync(c, needsClock)) TrustedClock.sync(c)
         Releaser.releaseDue(c)
+        guard { PayPause.poll(c) }
         if (Items.list(c).none { it.status == ItemStatus.LOCKED } && !SleepEngine.active(c)) {
             idle(c)
             Mirror.write(c)

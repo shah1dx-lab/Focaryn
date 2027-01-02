@@ -110,6 +110,13 @@ class WatchService : AccessibilityService() {
             guard { cover.check() }
             return
         }
+        if (pkg == PayPause.GPAY) {
+            if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
+                val app = applicationContext
+                background { PayPause.start(app) }
+            }
+            return
+        }
         if (pkg !in browsers) return
         queue()
     }
@@ -166,7 +173,9 @@ class WatchService : AccessibilityService() {
                     val info = serviceInfo
                     if (info != null) {
                         // Settings is only for Android's "blocked" box (BlockCover).
-                        info.packageNames = (found + BlockCover.SETTINGS).toTypedArray()
+                        // Google Pay only when the person switched its pause on, to see it open.
+                        val pay = if (PayPause.chosen(app)) setOf(PayPause.GPAY) else emptySet()
+                        info.packageNames = (found + BlockCover.SETTINGS + pay).toTypedArray()
                         serviceInfo = info
                     }
                 }
@@ -435,6 +444,11 @@ class WatchService : AccessibilityService() {
 
         @Volatile
         private var instance: WatchService? = null
+
+        /** Reads the list of apps to listen to again. */
+        fun reload() {
+            guard { instance?.let { s -> s.main.post { s.updateBrowsers() } } }
+        }
 
         /** Switches the service off from inside. */
         fun stop() {

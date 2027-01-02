@@ -31,6 +31,7 @@ object Help {
         "watch.what" to ("Browser watch" to "Reads the address bar of your browsers. When the address is a locked site, it sends the browser to another page or goes back. It sees web browsers and Android's 'blocked' box only, and it does not save other addresses. A browser that hides its address bar cannot be watched."),
         "watch.on" to ("Turn on Browser watch" to "Switches on Focaryn's accessibility service. While a site is locked, Focaryn switches it back on if something turns it off. That needs the secure settings permission from Setup."),
         "watch.off" to ("Turn off Browser watch" to "Possible only while no site is locked."),
+        "watch.pay" to ("Pause for Google Pay" to "While Google Pay is open, Focaryn switches off every downloaded accessibility service, also those of other apps, and switches the same ones on again one minute after you leave. Until then, browsers that have not passed the coverage test are stopped."),
         "watch.restricted" to ("Restricted settings" to "Android 13 and newer may refuse accessibility for apps installed from a file. In App info, tap the three dots and Allow restricted settings, then try again."),
         "sites.method" to ("How sites are blocked" to "System rules plus browser policy, policy only, or off."),
         "log.filter" to ("Filter the log" to "Shows only one kind of line."),

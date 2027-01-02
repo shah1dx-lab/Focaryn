@@ -73,7 +73,18 @@ object GuardPlan {
      * Only browsers that are (or count as) NOT covered are touched, and only while a site lock
      * exists. A browser that cannot be stopped (the phone needs it) gets a warning instead.
      */
-    fun decide(mode: BrowserGuard, hasSiteLock: Boolean, rows: List<BrowserRow>, watching: Boolean = false): Plan {
+    fun decide(
+        mode: BrowserGuard,
+        hasSiteLock: Boolean,
+        rows: List<BrowserRow>,
+        watching: Boolean = false,
+        /** The payment pause: every browser that has not passed the coverage test is stopped. */
+        strict: Boolean = false,
+    ): Plan {
+        if (hasSiteLock && strict) {
+            val stop = rows.filter { it.canSuspend && it.tested != Cover.COVERED }.map { it.pkg }
+            return Plan(emptyList(), stop)
+        }
         // While Browser watch runs, sites are blocked inside every browser, so none is stopped.
         if (!hasSiteLock || mode == BrowserGuard.OFF || watching) return Plan(emptyList(), emptyList())
         val warn = ArrayList<String>()

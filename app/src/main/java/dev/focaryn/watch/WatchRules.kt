@@ -88,3 +88,24 @@ object WatchRules {
     fun withoutService(list: String?, pkg: String, cls: String): String =
         entries(list).filterNot { same(it, pkg, cls) }.joinToString(":")
 }
+
+/** Android's list of switched-on services: "package/class" entries joined by colons. */
+object ServiceList {
+    fun all(list: String?): List<String> = (list ?: "").split(':').map { it.trim() }.filter { it.isNotEmpty() }
+
+    fun without(list: String?, drop: Set<String>): String = all(list).filter { it !in drop }.joinToString(":")
+
+    fun plus(list: String?, add: Set<String>): String = (all(list) + add).distinct().joinToString(":")
+}
+
+/** When the pause for a payment app ends. */
+object PayRules {
+    /** How long the payment app may be away from the screen before accessibility comes back. */
+    const val AWAY_MS = 60_000L
+
+    /** [front] is the last app brought to the front, or null when nothing changed since the pause. */
+    fun inUse(front: String?, payApp: String, screenOn: Boolean): Boolean =
+        screenOn && (front == null || front == payApp)
+
+    fun isOver(awayMs: Long): Boolean = awayMs >= AWAY_MS
+}

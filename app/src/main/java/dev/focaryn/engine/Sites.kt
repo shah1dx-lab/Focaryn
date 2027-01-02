@@ -23,6 +23,7 @@ import dev.focaryn.data.SiteMethod
 import dev.focaryn.guard
 import dev.focaryn.lock.ItemData
 import dev.focaryn.net.TrustedClock
+import dev.focaryn.watch.PayPause
 import dev.focaryn.watch.Watch
 import dev.focaryn.watch.WatchRules
 import org.json.JSONArray
@@ -504,7 +505,7 @@ object Sites {
         val mode = AppSettings.get(c).browserGuard
         val list = browsers(c)
         val rows = list.map { BrowserRow(it.pkg, it.label, it.tested, it.canSuspend) }
-        val plan = GuardPlan.decide(mode, hasLock, rows, watching = Watch.active(c))
+        val plan = GuardPlan.decide(mode, hasLock, rows, watching = Watch.active(c), strict = PayPause.paused(c))
         val skip = if (testActive(c)) rows.map { it.pkg }.toSet() else emptySet()
         val names = list.associate { it.pkg to it.label }
 

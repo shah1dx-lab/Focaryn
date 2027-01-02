@@ -92,6 +92,39 @@ object Watch {
         false
     }
 
+    fun enabledServices(c: Context): List<String> = try {
+        ServiceList.all(Settings.Secure.getString(c.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES))
+    } catch (_: Throwable) {
+        emptyList()
+    }
+
+    /** For the payment pause: takes [services] out of Android's list. */
+    fun switchOff(c: Context, services: Set<String>): Boolean = try {
+        val cr = c.contentResolver
+        val next = ServiceList.without(
+            Settings.Secure.getString(cr, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES), services,
+        )
+        Settings.Secure.putString(cr, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES, next)
+        if (next.isEmpty()) Settings.Secure.putInt(cr, Settings.Secure.ACCESSIBILITY_ENABLED, 0)
+        true
+    } catch (_: Throwable) {
+        false
+    }
+
+    /** Puts the services of [switchOff] back, next to whatever is on now. */
+    fun switchOn(c: Context, services: Set<String>): Boolean = try {
+        val cr = c.contentResolver
+        val next = ServiceList.plus(
+            Settings.Secure.getString(cr, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES), services,
+        )
+        Settings.Secure.putString(cr, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES, next)
+        Settings.Secure.putInt(cr, Settings.Secure.ACCESSIBILITY_ENABLED, 1)
+        switchedOnAt = SystemClock.elapsedRealtime()
+        true
+    } catch (_: Throwable) {
+        false
+    }
+
     /** From the button in the app. False means the switch in Android's settings has to be used. */
     fun turnOn(c: Context): Boolean {
         setWanted(c, true)
@@ -111,7 +144,7 @@ object Watch {
 
     /** Called from the engine pass: while a site is locked, a watch that was switched off comes back. */
     fun keepOn(c: Context) {
-        if (!wanted(c) || !canSelfEnable(c) || !siteLocked(c)) return
+        if (PayPause.paused(c) || !wanted(c) || !canSelfEnable(c) || !siteLocked(c)) return
         if (!enabled(c)) {
             if (write(c, true)) EventLog.add(c, Cat.SITES, "Browser watch was off. Switched it on again.")
             return

@@ -1,0 +1,1 @@
+* Pause accessibility while Google Pay is open, then switch it back on

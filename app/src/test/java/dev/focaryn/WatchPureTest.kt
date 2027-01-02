@@ -4,6 +4,8 @@ import dev.focaryn.data.BrowserGuard
 import dev.focaryn.engine.BrowserRow
 import dev.focaryn.engine.Cover
 import dev.focaryn.engine.GuardPlan
+import dev.focaryn.watch.PayRules
+import dev.focaryn.watch.ServiceList
 import dev.focaryn.watch.BarId
 import dev.focaryn.watch.BarText
 import dev.focaryn.watch.WatchRules
@@ -102,5 +104,19 @@ class WatchPureTest {
         val watching = GuardPlan.decide(BrowserGuard.SUSPEND, true, rows, watching = true)
         assertTrue(watching.suspend.isEmpty())
         assertTrue(watching.warn.isEmpty())
+    }
+
+    @Test
+    fun paymentPauseKeepsOtherServicesAndEndsAfterAMinuteAway() {
+        val list = "a/x:dev.focaryn/w:tb/y"
+        val off = ServiceList.without(list, setOf("a/x", "dev.focaryn/w"))
+        assertEquals("tb/y", off)
+        assertEquals("tb/y:a/x:dev.focaryn/w", ServiceList.plus(off, linkedSetOf("a/x", "dev.focaryn/w")))
+        assertEquals("", ServiceList.without("a/x", setOf("a/x")))
+        assertEquals(true, PayRules.inUse(null, "pay", true))
+        assertEquals(false, PayRules.inUse("home", "pay", true))
+        assertEquals(false, PayRules.inUse("pay", "pay", false))
+        assertEquals(false, PayRules.isOver(59_000L))
+        assertEquals(true, PayRules.isOver(60_000L))
     }
 }

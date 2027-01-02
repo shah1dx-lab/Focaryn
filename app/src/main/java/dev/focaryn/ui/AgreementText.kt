@@ -5,7 +5,7 @@ package dev.focaryn.ui
  * Plain words, not legal advice. Raise [VERSION] when the text changes: the screen is then shown again.
  */
 object AgreementText {
-    const val VERSION = 5
+    const val VERSION = 6
     const val COUNTDOWN_SEC = 60
     const val REPO_URL = "https://github.com/shah1dx-lab/Focaryn"
 
@@ -48,7 +48,11 @@ object AgreementText {
             "So Android does not put Focaryn to sleep and pause your locks.",
         "Change secure settings (WRITE_SECURE_SETTINGS)" to
             "To switch wireless debugging off by itself after Shizuku has started, so debugging cannot be used to undo a " +
-            "lock, and to keep Browser watch switched on while a site is locked. You give it once with a command.",
+            "lock, and to keep Browser watch switched on while a site is locked. If you switch on the Google Pay pause, " +
+            "also to switch downloaded accessibility services off and on again. You give it once with a command.",
+        "Usage access (PACKAGE_USAGE_STATS, only for the Google Pay pause)" to
+            "To see when Google Pay has been left. Focaryn reads only which app came to the front during the pause, " +
+            "keeps none of it and sends nothing.",
         "Accessibility service (Browser watch, only if you switch it on)" to
             "To block your locked sites inside every browser. Android sends it events from web browsers only. It reads the " +
             "browser's address bar and buttons, skips the web page, and moves the browser away when the address is a " +

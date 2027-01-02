@@ -18,6 +18,7 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.provider.Settings
+import dev.focaryn.watch.PayPause
 import dev.focaryn.data.Cat
 import dev.focaryn.data.EventLog
 import dev.focaryn.engine.Apps
@@ -145,6 +146,15 @@ class EnforceService : Service() {
         }
     }
 
+    // Payment pause: switch accessibility back on soon after Google Pay is left.
+    private val payPoll = object : Runnable {
+        override fun run() {
+            val paused = PayPause.paused(applicationContext)
+            if (paused) Thread { guard { PayPause.poll(applicationContext) } }.start()
+            handler.postDelayed(this, if (paused) 2_000L else 5_000L)
+        }
+    }
+
     override fun onCreate() {
         super.onCreate()
         startBlockerForeground()
@@ -162,6 +172,7 @@ class EnforceService : Service() {
         handler.post(loop)
         handler.post(poll)
         handler.post(sleepPoll)
+        handler.post(payPoll)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int = START_STICKY
@@ -170,6 +181,7 @@ class EnforceService : Service() {
         handler.removeCallbacks(loop)
         handler.removeCallbacks(poll)
         handler.removeCallbacks(sleepPoll)
+        handler.removeCallbacks(payPoll)
         guard { unregisterReceiver(pkgReceiver) }
         guard { contentResolver.unregisterContentObserver(adbObserver) }
         guard { contentResolver.unregisterContentObserver(watchObserver) }

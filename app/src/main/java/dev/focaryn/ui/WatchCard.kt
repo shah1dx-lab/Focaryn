@@ -1,5 +1,10 @@
 package dev.focaryn.ui
 
+import androidx.compose.material3.Switch
+import android.content.Intent
+import android.provider.Settings
+import dev.focaryn.guard
+import dev.focaryn.watch.PayPause
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -25,7 +30,7 @@ fun WatchCard(state: AppState, onCoverage: () -> Unit) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("Browser watch", color = c.text, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
             TagChip(
-                if (!on) "Off" else if (running) "On" else "Not running",
+                if (state.payPaused) "Paused for Google Pay" else if (!on) "Off" else if (running) "On" else "Not running",
                 if (on && running) c.ok else c.muted,
             )
             HelpDot("watch.what")
@@ -38,7 +43,13 @@ fun WatchCard(state: AppState, onCoverage: () -> Unit) {
             },
             color = c.muted, fontSize = 13.sp,
         )
-        if (!on) {
+        if (state.payPaused) {
+            Spacer(Modifier.height(8.dp))
+            SecondaryButton("Resume now", onClick = {
+                PayPause.resume(ctx, "by you")
+                state.refresh()
+            })
+        } else if (!on) {
             Spacer(Modifier.height(8.dp))
             WithHelp("watch.on") {
                 PrimaryButton("Turn on", onClick = {
@@ -66,7 +77,44 @@ fun WatchCard(state: AppState, onCoverage: () -> Unit) {
                 })
             }
         }
+        if (state.payInstalled) PayRow(state)
         Spacer(Modifier.height(6.dp))
         CoverageRow(state, onCoverage)
+    }
+}
+
+/** The switch that pauses accessibility while Google Pay is in use. */
+@Composable
+private fun PayRow(state: AppState) {
+    val c = Focary.colors
+    val ctx = LocalContext.current
+    val ready = state.secureSettings && state.usageAccess
+    Spacer(Modifier.height(6.dp))
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text("Pause for Google Pay", color = c.text, modifier = Modifier.weight(1f))
+        HelpDot("watch.pay")
+        Switch(
+            checked = state.payChosen,
+            enabled = ready || state.payChosen,
+            onCheckedChange = {
+                PayPause.setChosen(ctx, it)
+                state.refresh()
+            },
+        )
+    }
+    if (!state.secureSettings) {
+        Text(
+            "Needs once: pm grant " + ctx.packageName + " android.permission.WRITE_SECURE_SETTINGS",
+            color = c.muted, fontSize = 12.sp,
+        )
+    }
+    if (!state.usageAccess) {
+        Text("Needs usage access, so Focaryn knows when you leave Google Pay.", color = c.muted, fontSize = 12.sp)
+        SecondaryButton("Allow usage access", onClick = {
+            guard { ctx.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) }
+        })
+    }
+    if (state.payChosen && ready && !state.payPaused) {
+        SecondaryButton("Open Google Pay", onClick = { PayPause.open(ctx) })
     }
 }

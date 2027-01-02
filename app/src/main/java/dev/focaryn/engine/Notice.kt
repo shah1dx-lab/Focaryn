@@ -11,6 +11,10 @@ import dev.focaryn.guard
 object Notice {
     private const val CHANNEL = "focaryn_events"
 
+    fun cancel(ctx: Context, id: Int) {
+        guard { (ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).cancel(id) }
+    }
+
     fun show(ctx: Context, id: Int, title: String, text: String) {
         guard {
             val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager

@@ -12,6 +12,7 @@ import dev.focaryn.data.ItemKind
 import dev.focaryn.data.ItemStatus
 import dev.focaryn.data.Items
 import dev.focaryn.net.TrustedClock
+import dev.focaryn.watch.PayPause
 import dev.focaryn.watch.Watch
 
 /** What the screens show about the phone. Refreshed when the app comes to the front. */
@@ -35,6 +36,14 @@ class AppState(private val app: Context) {
     var watchOn by mutableStateOf(false)
         private set
     var watchRunning by mutableStateOf(false)
+        private set
+    var payInstalled by mutableStateOf(false)
+        private set
+    var payChosen by mutableStateOf(false)
+        private set
+    var payPaused by mutableStateOf(false)
+        private set
+    var usageAccess by mutableStateOf(false)
         private set
 
     /** Bumped on every refresh so lists reload. */
@@ -61,6 +70,10 @@ class AppState(private val app: Context) {
         clockVerified = TrustedClock.status(app).verified
         watchOn = Watch.enabled(app)
         watchRunning = Watch.active(app)
+        payInstalled = PayPause.installed(app)
+        payChosen = PayPause.chosen(app)
+        payPaused = PayPause.paused(app)
+        usageAccess = PayPause.hasUsageAccess(app)
         tick += 1
     }
 }
